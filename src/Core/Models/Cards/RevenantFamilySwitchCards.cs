@@ -57,8 +57,7 @@ public sealed class StunCall : CardModel
             await RevenantTextTableHelpers.DamageAsFamily(
                 this,
                 context,
-                DynamicVars.Damage.BaseValue,
-                all: true);
+                DynamicVars.Damage.BaseValue);
         }
     }
 

@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -37,6 +38,7 @@ internal static class IroneyeHybridTargetState
             or SoulChargingClaw
             or NightMustStayEnsemble { IsChargeComplete: false }
             or WatchfulWaiting { IsChargeComplete: false }
+            or BurnLife
             or EmergencyRestore;
 
     public static void Begin(NCardPlay play)
@@ -53,6 +55,8 @@ internal static class IroneyeHybridTargetState
             return false;
         if (card is WylderTwinToken)
             return creature.Player != null && creature.Side == card.Owner.Creature.Side;
+        if (card is BurnLife burnLife)
+            return burnLife.IsValidSummonTarget(creature);
         if (card is EmergencyRestore)
         {
             RevenantSummonManager manager = RevenantSummonManager.For(card.Owner);
@@ -225,6 +229,7 @@ internal static class AdvanceAndRetreatControllerTargetingPatch
         IEnumerable<Creature> targets = card switch
         {
             WylderTwinToken => card.CombatState.PlayerCreatures,
+            BurnLife burnLife => burnLife.GetSummonTargets(),
             EmergencyRestore => GetEmergencyRestoreTargets(card),
             _ => card.CombatState.GetOpponentsOf(card.Owner.Creature)
                 .Where(creature => creature.IsHittable)
@@ -279,5 +284,23 @@ internal static class AdvanceAndRetreatControllerTargetingPatch
             yield return family;
         foreach (RevenantNecro necro in manager.GetLivingNecros())
             yield return necro.Creature;
+    }
+}
+
+[HarmonyPatch(typeof(CardCmd), nameof(CardCmd.AutoPlay))]
+internal static class RevenantBurnLifeAutoTargetPatch
+{
+    [HarmonyPrefix]
+    private static bool BeforeAutoPlay(CardModel __1, ref Creature __2, ref Task __result)
+    {
+        if (__1 is not BurnLife burnLife)
+            return true;
+
+        __2 ??= burnLife.GetSummonTargets().FirstOrDefault();
+        if (burnLife.IsValidSummonTarget(__2))
+            return true;
+
+        __result = Task.CompletedTask;
+        return false;
     }
 }

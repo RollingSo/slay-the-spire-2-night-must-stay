@@ -113,23 +113,6 @@ internal static class RevenantCardHelpers
             card);
     }
 
-    public static async Task DiscardFromDrawTopWithShuffle(
-        CardModel card,
-        PlayerChoiceContext context,
-        int count)
-    {
-        if (count <= 0)
-            return;
-
-        CardPile draw = PileType.Draw.GetPile(card.Owner);
-        CardPile discard = PileType.Discard.GetPile(card.Owner);
-        if (draw.Cards.Count < count && discard.Cards.Count > 0)
-            await CardPileCmd.Shuffle(context, card.Owner);
-
-        for (int i = 0; i < count && draw.Cards.Count > 0; i++)
-            await CardPileCmd.Add(draw.Cards[0], PileType.Discard);
-    }
-
     public static async Task<IReadOnlyList<CardModel>> AddFromDiscard(CardModel card, PlayerChoiceContext context, int count, bool zeroCost)
     {
         CardPile discard = PileType.Discard.GetPile(card.Owner);
@@ -334,14 +317,14 @@ public sealed class LightningStrike : CardModel
 
 public sealed class AncientDragonSpear : CardModel
 {
-    private bool _recoveredThisTurn;
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
     {
         new DamageVar(9m, ValueProp.Move),
         new PowerVar<VulnerablePower>("Vulnerable", 2m),
     };
     public override string PortraitPath => "res://revenant_assets/cards/ancient_dragon_spear.png";
-    public AncientDragonSpear() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
+    public AncientDragonSpear() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);
@@ -349,7 +332,7 @@ public sealed class AncientDragonSpear : CardModel
             .CompatFromCard(this).WithRevenantFx(this, cardPlay.Target)
             .Targeting(cardPlay.Target)
             .Execute(context);
-        if (_recoveredThisTurn && cardPlay.Target.IsAlive)
+        if (cardPlay.Target.IsAlive)
         {
             await PowerCmd.Apply<VulnerablePower>(
                 context,
@@ -359,24 +342,11 @@ public sealed class AncientDragonSpear : CardModel
                 this);
         }
     }
-    public override Task AfterCardChangedPiles(CardModel card, PileType oldPileType, AbstractModel source)
-    {
-        if (card == this && RevenantCardHelpers.WasMovedFromDiscardToHand(card, oldPileType))
-            _recoveredThisTurn = true;
-        return Task.CompletedTask;
-    }
-    public override Task AfterSideTurnEnd(
-        PlayerChoiceContext context,
-        CombatSide side,
-        IEnumerable<Creature> creatures)
-    {
-        if (side == Owner.Creature.Side)
-            _recoveredThisTurn = false;
-        return Task.CompletedTask;
-    }
+    public override Task AfterCardChangedPiles(CardModel card, PileType oldPileType, AbstractModel source) =>
+        card == this ? RevenantCardHelpers.AutoPlayWhenRecovered(this, oldPileType) : Task.CompletedTask;
     protected override void OnUpgrade()
     {
-        DynamicVars.Damage.UpgradeValueBy(3m);
+        DynamicVars.Damage.UpgradeValueBy(1m);
         DynamicVars["Vulnerable"].UpgradeValueBy(1m);
     }
 }
@@ -764,15 +734,16 @@ public sealed class SoulSummon : CardModel
 
 public sealed class GraveRob : CardModel
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[] { new CardsVar(2) };
+    protected override IEnumerable<DynamicVar> CanonicalVars => new[] { new CardsVar(1) };
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
     public override string PortraitPath => "res://revenant_assets/cards/grave_rob.png";
     public GraveRob() : base(1, CardType.Skill, CardRarity.Common, TargetType.Self) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
-        await RevenantCardHelpers.DiscardFromDrawTopWithShuffle(this, context, DynamicVars.Cards.IntValue);
-        await RevenantCardHelpers.AddFromDiscard(this, context, 1, false);
+        await RevenantSummonManager.For(Owner).TriggerResonance(context);
+        await RevenantCardHelpers.AddFromDiscard(this, context, DynamicVars.Cards.IntValue, false);
     }
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(2m);
+    protected override void OnUpgrade() => RemoveKeyword(CardKeyword.Exhaust);
 }
 
 public sealed class GreaterRecover : CardModel
@@ -846,6 +817,9 @@ public sealed class GurranqBeastClaw : CardModel, IRevenantChargeCard
         set
         {
             AssertMutable();
+            if (_chargeComplete == value) return;
+            decimal bonus = DynamicVars["ChargeDamage"].BaseValue;
+            DynamicVars.Damage.BaseValue += value ? bonus : -bonus;
             _chargeComplete = value;
             ((BoolVar)DynamicVars["Ready"]).BoolVal = value;
         }
@@ -859,8 +833,7 @@ public sealed class GurranqBeastClaw : CardModel, IRevenantChargeCard
     };
     public GurranqBeastClaw() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
     protected override void AddExtraArgsToDescription(LocString description) =>
-        RevenantCardHelpers.AddChargeStateDescription(this, description, IsChargeComplete, state =>
-            state.Add("ChargedDamage", DynamicVars.Damage.BaseValue + DynamicVars["ChargeDamage"].BaseValue));
+        RevenantCardHelpers.AddChargeStateDescription(this, description, IsChargeComplete);
     private GurranqBeastClaw CreateOppositeChargePreview()
     {
         var preview = (GurranqBeastClaw)MutableClone();
@@ -880,8 +853,7 @@ public sealed class GurranqBeastClaw : CardModel, IRevenantChargeCard
         }
 
         bool wasCharged = IsChargeComplete;
-        decimal damage = DynamicVars.Damage.BaseValue
-            + (wasCharged ? DynamicVars["ChargeDamage"].BaseValue : 0m);
+        decimal damage = DynamicVars.Damage.BaseValue;
         ChargeComplete = false;
         await DamageCmd.Attack(damage).CompatFromCard(this).WithRevenantFx(this, cardPlay.Target).TargetingAllOpponents(CombatState).Execute(context);
         if (wasCharged)
@@ -898,5 +870,10 @@ public sealed class GurranqBeastClaw : CardModel, IRevenantChargeCard
         await RevenantSummonManager.For(Owner).NotifyChargeCompleted(this);
         await ChargeReturnPower.Schedule(context, this);
     }
-    protected override void OnUpgrade() => DynamicVars["ChargeDamage"].UpgradeValueBy(5m);
+    protected override void OnUpgrade()
+    {
+        const decimal chargeUpgrade = 5m;
+        DynamicVars["ChargeDamage"].UpgradeValueBy(chargeUpgrade);
+        DynamicVars.Damage.UpgradeValueBy(4m + (IsChargeComplete ? chargeUpgrade : 0m));
+    }
 }

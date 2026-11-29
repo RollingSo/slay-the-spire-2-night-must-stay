@@ -282,7 +282,7 @@
   "DUCHESS_BEAT_POWER.title": "拍子",
   "DUCHESS_BEAT_POWER.description": "時刻が6に到達するたび、エナジーを{Amount}得る。",
   "DUCHESS_MOMENT_FIVE_BLOCK_POWER.title": "黄金の時刻",
-  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "時刻が3に到達したとき、ブロックを{Amount}得る。",
+  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "[gold]時刻2[/gold]に到達したとき、[gold]ブロック[/gold]を{Amount}得る。",
   "DUCHESS_ETERNAL_RESTAGE_POWER.title": "終わらぬリステージ",
   "DUCHESS_ETERNAL_RESTAGE_POWER.description": "時刻12に到達したときターンを終了する。ターン終了時、このターン与えたダメージ3につき敵全体に1ダメージを与える。 NL このターン終了時のダメージ：{PendingDamage}。",
   "DUCHESS_REPLAY_MOMENT_THREE_POWER.title": "完璧な予行",
@@ -294,7 +294,7 @@
   "DUCHESS_ZERO_COST_ATTACK_POWER.title": "寸短寸利",
   "DUCHESS_ZERO_COST_ATTACK_POWER.description": "コスト0のアタックはダメージが{Amount}増加する。",
   "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.title": "優雅な剣舞",
-  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "回避を連続してプレイしたとき、敵全体に{Amount}ダメージを与える。",
+  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "[gold]回避[/gold]を2枚プレイするたび、敵全体に{Amount}ダメージを与える。",
   "DUCHESS_PHANTOM_KILLER_POWER.title": "幻影の殺意",
   "DUCHESS_PHANTOM_KILLER_POWER.description": "この戦闘中に[gold]隠密[/gold]状態で[gold]リーサル[/gold]を発動したなら、次の戦闘開始時に[gold]筋力[/gold]を{Amount}得る。",
   "WYLDER_PURSUIT_POWER.title": "追撃",
@@ -348,5 +348,13 @@
   "WYLDER_MOONLIGHT_SWORD_POWER.title": "月光剣",
   "WYLDER_MOONLIGHT_SWORD_POWER.description": "[gold]追撃[/gold]状態になるたび、ランダムな敵1体に[gold]凍傷[/gold]を2、{Amount}回付与する。",
   "WYLDER_FLAMELIGHT_ON_SNOW_POWER.title": "雪を照らす炎",
-  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "各ターンに初めて[gold]活力[/gold]を得た時、ランダムな敵1体に[gold]凍傷[/gold]を{Freeze}付与する。\n各ターンに初めて[gold]凍傷[/gold]のある敵にアタックダメージを与えた後、[gold]活力[/gold]を{Vigor}得る。"
+  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "各ターンに初めて[gold]活力[/gold]を得た時、ランダムな敵1体に[gold]凍傷[/gold]を{Freeze}付与する。\n各ターンに初めて[gold]凍傷[/gold]のある敵にアタックダメージを与えた後、[gold]活力[/gold]を{Vigor}得る。",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.title": "舞への誘い",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.description": "[gold]時刻0[/gold]の間、スキルのコストが{Amount}減少する。",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.title": "静寂",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.description": "[gold]時刻[/gold]効果が発動するたび、[gold]隠密[/gold]を{Amount}得る。",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.title": "見えざる姿",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.description": "[gold]時刻3[/gold]でスキルをプレイするたび、[gold]隠密[/gold]を{Amount}得る。",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.title": "静かな着地",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.description": "現在の[gold]時刻[/gold]と同じコストのカードをプレイするたび、カードを{Amount}枚引く。"
 }

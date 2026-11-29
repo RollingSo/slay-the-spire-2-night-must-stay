@@ -19,6 +19,13 @@ using NightMustStay.Core.Models.Revenant;
 
 try
 {
+    if (args.Contains("--card-damage-only"))
+    {
+        VerifyCardDamageUsesDynamicVars();
+        Console.WriteLine("PASS: targeted Family damage and Call-before-Resonance card rules.");
+        return 0;
+    }
+
     VerifyRandomHitsUseAttackCommand();
     VerifyFreezeDamageFiltering();
     VerifyChargeRightClickGuard();
@@ -148,23 +155,27 @@ static void VerifyCardDamageUsesDynamicVars()
 
     var formationBreakerHammer = new FormationBreakerHammer();
     DynamicVar frederickDamage = formationBreakerHammer.DynamicVars["FamilyDamage"];
-    if (frederickDamage.BaseValue != 20m
+    if (frederickDamage.BaseValue != 22m
+        || formationBreakerHammer.Type != CardType.Attack
+        || formationBreakerHammer.TargetType != TargetType.AnyEnemy
         || frederickDamage is not DamageVar { Props: ValueProp.Move }
         || frederickDamage.GetType().Name != "RevenantFamilyDamageVar")
     {
         throw new InvalidOperationException(
-            "Formation Breaker Hammer must expose Frederick's 20 damage dynamically.");
+            "Formation Breaker Hammer must be a targeted Attack and expose Frederick's 22 damage dynamically.");
     }
 
     var giantSkeletonWrath = new GiantSkeletonWrath();
-    DynamicVar sebastianDamage = giantSkeletonWrath.DynamicVars["FamilyDamage"];
-    if (sebastianDamage.BaseValue != 4m
-        || sebastianDamage is not DamageVar { Props: ValueProp.Move }
-        || sebastianDamage.GetType().Name != "RevenantFamilyDamageVar"
-        || giantSkeletonWrath.DynamicVars.Repeat.IntValue != 3)
+    var onPlay = typeof(GiantSkeletonWrath).GetMethod("OnPlay", BindingFlags.Instance | BindingFlags.NonPublic)!;
+    var state = onPlay.GetCustomAttribute<AsyncStateMachineAttribute>()!.StateMachineType;
+    var calls = ReadCalledMethods(state.GetMethod("MoveNext", BindingFlags.Instance | BindingFlags.NonPublic)!).ToArray();
+    int call = Array.FindIndex(calls, m => m.Name == "CallFamily");
+    int resonance = Array.FindIndex(calls, m => m.Name == "TriggerResonance");
+    if (giantSkeletonWrath.Type != CardType.Skill || giantSkeletonWrath.TargetType != TargetType.Self
+        || giantSkeletonWrath.DynamicVars.Repeat.IntValue != 2 || call < 0 || resonance <= call)
     {
         throw new InvalidOperationException(
-            "Giant Skeleton Wrath must expose Sebastian's damage and hit count dynamically.");
+            "Giant Skeleton Wrath must Call Sebastian before repeating Resonance twice.");
     }
 }
 

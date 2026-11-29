@@ -27,29 +27,23 @@ public sealed class DuchessZeroCostAttackPower : PowerModel
 
 public sealed class DuchessGracefulSwordDancePower : PowerModel
 {
-    private sealed class Data { public bool PreviousWasDodge; }
+    private sealed class Data { public bool HasUnpairedDodge; }
     protected override object InitInternalData() => new Data();
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override Task AfterPlayerTurnStart(PlayerChoiceContext context, Player player)
-    {
-        if (player == Owner.Player) GetInternalData<Data>().PreviousWasDodge = false;
-        return Task.CompletedTask;
-    }
-
     public override async Task AfterCardPlayed(PlayerChoiceContext context, CardPlay play)
     {
-        if (play.Card.Owner.Creature != Owner) return;
+        if (play.Card is not DuchessDodge || play.Card.Owner.Creature != Owner) return;
         Data data = GetInternalData<Data>();
-        bool dodge = play.Card is DuchessDodge;
-        bool trigger = dodge && data.PreviousWasDodge;
-        data.PreviousWasDodge = dodge;
-        if (!trigger || !CombatState.HittableEnemies.Any(enemy => enemy.IsAlive)) return;
+        data.HasUnpairedDodge = !data.HasUnpairedDodge;
+        if (data.HasUnpairedDodge) return;
+        var enemies = CombatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToArray();
+        if (enemies.Length == 0) return;
         Flash();
+        // This power deals damage independently of the Skill that triggered it.
         await NightMustStay.Core.Compatibility.Sts2BranchCompat.Damage(
-            context, CombatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToArray(),
-            Amount, ValueProp.Unpowered, Owner, null);
+            context, enemies, Amount, ValueProp.Unpowered, Owner, null);
     }
 }
 

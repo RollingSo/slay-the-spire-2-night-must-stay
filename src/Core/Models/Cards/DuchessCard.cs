@@ -40,7 +40,7 @@ public record DuchessCardSpec(int Cost, CardType Type, CardRarity Rarity,
     int RestageDivisor = 0, int SecondaryMoment = -1, bool XCost = false,
     bool UpgradeX = false, int UpgradeHits = -1, int ConcealedCostReduction = 0,
     bool MultiplayerOnly = false, bool ConcealedTripleDamage = false,
-    bool MomentCostReductionDynamic = false);
+    bool MomentCostReductionDynamic = false, bool Innate = false);
 
 public abstract class DuchessCard : CardModel
 {
@@ -79,6 +79,7 @@ public abstract class DuchessCard : CardModel
     public int PendingPiercerDamage { get; set; }
     [SavedProperty]
     public int PendingNextCombatStrength { get; set; }
+    internal decimal ShuffleDamageMultiplier { get; set; } = 1m;
     internal DuchessCardSpec Spec => DuchessCardCatalog.All[GetType().Name];
     protected DuchessCard(string key) : base(DuchessCardCatalog.All[key].Cost,
         DuchessCardCatalog.All[key].Type, DuchessCardCatalog.All[key].Rarity, TargetFor(key)) { }
@@ -136,7 +137,7 @@ public abstract class DuchessCard : CardModel
             var result = new HashSet<CardKeyword>();
             if (Spec.Exhaust && !(IsUpgraded && Spec.UpgradeRemoveExhaust)) result.Add(CardKeyword.Exhaust);
             if (Spec.Retain || (IsUpgraded && Spec.UpgradeRetain)) result.Add(CardKeyword.Retain);
-            if (IsUpgraded && Spec.UpgradeInnate) result.Add(CardKeyword.Innate);
+            if (Spec.Innate || (IsUpgraded && Spec.UpgradeInnate)) result.Add(CardKeyword.Innate);
             return result;
         }
     }
@@ -157,12 +158,23 @@ public abstract class DuchessCard : CardModel
                 || effect.Kind is "ConcealedBonusDamage" or "ConcealedStrength" or "ConcealedKillNextCombatStrength"));
     protected override bool ShouldGlowGoldInternal => IsMomentActive || IsConcealmentConditionActive;
 
+    private bool UsesCalculatedDamage => Spec.RestageDivisor > 0 || Spec.ConcealedTripleDamage
+        || Spec.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage" or "ShuffleDoubleDamage");
+
     protected override IEnumerable<DynamicVar> CanonicalVars
     {
         get
         {
             foreach (DuchessEffect effect in Spec.Effects)
             {
+                if (effect.Kind == "Damage" && this is DuchessGreatCaria)
+                {
+                    yield return new CalculationBaseVar(effect.Amount);
+                    yield return new ExtraDamageVar(effect.Amount);
+                    yield return new CalculatedDamageVar(ValueProp.Move).WithMultiplier(
+                        static (card, _) => ((DuchessCard)card).ShuffleDamageMultiplier - 1m);
+                    continue;
+                }
                 if (effect.Kind == "Damage" && Spec.RestageDivisor > 0)
                 {
                     yield return new CalculationBaseVar(effect.Amount);
@@ -221,7 +233,7 @@ public abstract class DuchessCard : CardModel
                 yield return effect.Kind switch
                 {
                     "Damage" => new DamageVar(effect.Amount, ValueProp.Move),
-                    "AoeDamage" or "ExtraDamage" => new DynamicVar(effect.Kind, effect.Amount),
+                    "AoeDamage" or "ExtraDamage" => new DamageVar(effect.Kind, effect.Amount, ValueProp.Move),
                     "Block" or "AllyBlock" or "BlockPerExhaust" => new BlockVar(effect.Amount, ValueProp.Move),
                     "Weak" or "WeakAll" => new PowerVar<WeakPower>(effect.Kind, effect.Amount),
                     "Vulnerable" => new PowerVar<VulnerablePower>(effect.Kind, effect.Amount),
@@ -258,11 +270,17 @@ public abstract class DuchessCard : CardModel
         get
         {
             if (Spec.Reaction) yield return HoverTipFactory.FromPower<DuchessReactionDescriptionPower>();
-            if (Spec.Moment >= 0) yield return HoverTipFactory.FromPower<DuchessMomentDescriptionPower>();
+            if (UsesMoment) yield return HoverTipFactory.FromPower<DuchessMomentDescriptionPower>();
+            if (Spec.ConcealedTripleDamage || Spec.ConcealedCostReduction > 0
+                || Spec.Effects.Any(effect => effect.Condition == "concealed"
+                    || effect.Kind is "Concealment" or "AllyConcealmentPass" or "LoseConcealment"
+                        or "ConcealedBonusDamage" or "ConcealedStrength" or "ConcealedKillNextCombatStrength"
+                        or "MomentEffectConcealment" or "MomentThreeSkillConcealment"))
+                yield return HoverTipFactory.FromPower<DuchessConcealmentPower>();
             foreach (DuchessEffect effect in Spec.Effects)
             {
-                if (effect.Kind is "DodgeToDraw" or "DodgeToDrawTop" or "DodgeToHand" or "AllyDodge"
-                    or "EndTurnDodge" or "AllyDodgeDrawX" or "TransformDrawToDodge")
+                if (effect.Kind is "DrawDodgeFromPile" or "DodgeToDraw" or "DodgeToDrawTop" or "DodgeToHand" or "AllyDodge"
+                    or "EndTurnDodge" or "AllyDodgeDrawX" or "TransformDrawToDodge" or "DodgePlayAoe")
                     foreach (IHoverTip tip in HoverTipFactory.FromCardWithCardHoverTips<DuchessDodge>(IsUpgraded && Spec.UpgradeTokens))
                         yield return tip;
                 if (effect.Kind is "RadiantBladeToDraw" or "RadiantBladeToHand" or "RadiantBladeTurns"
@@ -275,20 +293,10 @@ public abstract class DuchessCard : CardModel
                         yield return tip;
                 if (effect.Kind is "Weak" or "WeakAll") yield return HoverTipFactory.FromPower<WeakPower>();
                 if (effect.Kind == "Vulnerable") yield return HoverTipFactory.FromPower<VulnerablePower>();
-                if (effect.Kind == "Strength") yield return HoverTipFactory.FromPower<StrengthPower>();
-                if (effect.Kind is "RewindDamage" or "RememberMoment" or "MomentEffectEnergy")
-                    yield return HoverTipFactory.FromPower<DuchessMomentDescriptionPower>();
-                if (effect.Kind == "ConcealedStrength")
-                {
-                    yield return HoverTipFactory.FromPower<DuchessConcealmentPower>();
+                if (effect.Kind is "Strength" or "ConcealedStrength" or "TemporaryStrength")
                     yield return HoverTipFactory.FromPower<StrengthPower>();
-                }
-                if (effect.Kind == "TemporaryStrength") yield return HoverTipFactory.FromPower<StrengthPower>();
                 if (effect.Kind == "Intangible") yield return HoverTipFactory.FromPower<IntangiblePower>();
                 if (effect.Kind == "AllyIntangible") yield return HoverTipFactory.FromPower<IntangiblePower>();
-                if (effect.Kind is "Concealment" or "AllyConcealmentPass" or "LoseConcealment" or "ConcealedBonusDamage" or "ConcealedKillNextCombatStrength"
-                    || effect.Condition == "concealed" || Spec.ConcealedTripleDamage || Spec.ConcealedCostReduction > 0)
-                    yield return HoverTipFactory.FromPower<DuchessConcealmentPower>();
                 if (effect.Kind is "TransformDrawToDodge" or "TransformDrawToRadiantBlade")
                     yield return new HoverTip(new LocString("cards", "DUCHESS_TRANSFORM.title"),
                         new LocString("cards", "DUCHESS_TRANSFORM.description"));
@@ -314,13 +322,14 @@ public abstract class DuchessCard : CardModel
         foreach (DuchessEffect effect in Spec.Effects)
         {
             if (effect.Upgraded == effect.Amount) continue;
-            string key = effect.Kind == "Damage" && (Spec.RestageDivisor > 0
-                    || Spec.ConcealedTripleDamage || Spec.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage"))
+            string key = effect.Kind == "Damage" && UsesCalculatedDamage
                 ? "CalculationBase" : effect.Kind is "ConcealedBonusDamage" or "MomentBonusDamage" ? "ExtraDamage"
                 : effect.Kind == "RewindDamage" ? "ExtraDamage"
                 : effect.Kind is "AllyBlock" or "BlockPerExhaust" ? "Block" : effect.Kind;
             if (DynamicVars.TryGetValue(key, out DynamicVar variable))
                 variable.UpgradeValueBy(effect.Upgraded - effect.Amount);
+            if (effect.Kind == "Damage" && this is DuchessGreatCaria)
+                DynamicVars.ExtraDamage.UpgradeValueBy(effect.Upgraded - effect.Amount);
         }
         if (Spec.UpgradeCost >= 0) EnergyCost.UpgradeBy(Spec.UpgradeCost - Spec.Cost);
     }
@@ -380,8 +389,7 @@ public abstract class DuchessCard : CardModel
         {
             if (!conditions.TryGetValue(effect.Condition, out bool met) || !met) continue;
             string key = effect.Kind is "AllyBlock" or "BlockPerExhaust" ? "Block" : effect.Kind;
-            decimal amount = effect.Kind == "Damage" && (Spec.RestageDivisor > 0
-                    || Spec.ConcealedTripleDamage || Spec.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage"))
+            decimal amount = effect.Kind == "Damage" && UsesCalculatedDamage
                 ? DynamicVars.CalculatedDamage.Calculate(play.Target)
                 : effect.Kind is "MomentDamage" or "RewindDamage" ? DynamicVars.CalculatedDamage.Calculate(play.Target)
                 : DynamicVars.TryGetValue(key, out DynamicVar variable) ? variable.BaseValue : effect.Amount;
@@ -413,6 +421,9 @@ public abstract class DuchessCard : CardModel
                         break;
                     }
                     int hits = IsUpgraded && Spec.UpgradeHits > 0 ? Spec.UpgradeHits : Spec.Hits;
+                    bool hasMomentHits = DynamicVars.TryGetValue("MomentExtraHits", out DynamicVar bonusHits);
+                    if (hasMomentHits && conditions["moment"])
+                        hits += bonusHits.IntValue;
                     if (Spec.All)
                     {
                         // Match native DaggerSpray: one AOE attack owns every hit,
@@ -421,6 +432,12 @@ public abstract class DuchessCard : CardModel
                             .TargetingAllOpponents(CombatState)
                             .WithHitVfxNode(target => NightMustStay.Core.Nodes.Vfx.DuchessAttackEffects.Create(this, target)).Execute(context);
                     }
+                    else if (hasMomentHits)
+                    {
+                        foreach (Creature enemy in enemies)
+                            await DamageCmd.Attack(amount).WithHitCount(hits).CompatFromCard(this).Targeting(enemy)
+                                .WithHitVfxNode(target => NightMustStay.Core.Nodes.Vfx.DuchessAttackEffects.Create(this, target)).Execute(context);
+                    }
                     else
                     {
                         for (int i = 0; i < hits; i++)
@@ -428,6 +445,8 @@ public abstract class DuchessCard : CardModel
                                 await DamageCmd.Attack(amount).CompatFromCard(this).Targeting(enemy)
                                     .WithHitVfxNode(target => NightMustStay.Core.Nodes.Vfx.DuchessAttackEffects.Create(this, target)).Execute(context);
                     }
+                    if (this is DuchessGreatCaria)
+                        ShuffleDamageMultiplier = 1m;
                     if (this is DuchessGlintstoneHail && PendingGlintstoneDamage > 0)
                     {
                         DynamicVars.Damage.BaseValue -= PendingGlintstoneDamage;
@@ -519,7 +538,10 @@ public abstract class DuchessCard : CardModel
                 case "ConcealedStrength": await Apply<DuchessShadowSwordPower>(context, Owner.Creature, amount); break;
                 case "SetMoment":
                 case "ReturnMoment":
-                    (await DuchessMomentPower.Ensure(context, Owner.Creature)).SetAfterCurrentCard((int)amount);
+                    if (this is DuchessEscape)
+                        await DuchessMomentPower.Set(context, Owner.Creature, (int)amount, this);
+                    else
+                        (await DuchessMomentPower.Ensure(context, Owner.Creature)).SetAfterCurrentCard((int)amount);
                     break;
                 case "ShuffleHand": await ShuffleSelected(context, PileType.Hand.GetPile(Owner), (int)amount); break;
                 case "ShuffleDiscard": await ShuffleSelected(context, PileType.Discard.GetPile(Owner), (int)amount); break;
@@ -566,7 +588,16 @@ public abstract class DuchessCard : CardModel
                 case "RestageEndTurnAoe": await Apply<DuchessEternalRestagePower>(context, Owner.Creature, amount); break;
                 case "ReplayMomentThree": await Apply<DuchessReplayMomentThreePower>(context, Owner.Creature, amount); break;
                 case "AllyDodgeDrawX": await AllyDodgeDrawX(context); break;
-                case "DrawReactionFromPile": await DrawReactionFromPile(context); break;
+                case "DrawReactionFromPile":
+                    await DrawFromPile(context, static card => card is DuchessCard { HasReaction: true });
+                    break;
+                case "DrawDodgeFromPile":
+                    await DrawFromPile(context, static card => card is DuchessDodge);
+                    break;
+                case "MomentZeroSkillDiscount": await Apply<DuchessMomentZeroSkillDiscountPower>(context, Owner.Creature, amount); break;
+                case "MomentEffectConcealment": await Apply<DuchessMomentEffectConcealmentPower>(context, Owner.Creature, amount); break;
+                case "MomentThreeSkillConcealment": await Apply<DuchessMomentThreeSkillConcealmentPower>(context, Owner.Creature, amount); break;
+                case "MomentMatchingCostDraw": await Apply<DuchessMomentMatchingCostDrawPower>(context, Owner.Creature, amount); break;
                 case "MomentTwelveEndTurn": break;
                 case "ConcealedBonusDamage": break;
                 case "MomentBonusDamage": break;
@@ -653,6 +684,7 @@ public abstract class DuchessCard : CardModel
                         await CardCmd.Transform(card, replacement);
                     }
                     break;
+                case "ShuffleDoubleDamage":
                 case "ShuffleAoeDamage": break;
                 case "ReturnSelfToDrawTop":
                     await CardPileCmd.Add(this, PileType.Draw, CardPilePosition.Top, this);
@@ -672,6 +704,8 @@ public abstract class DuchessCard : CardModel
             || conditions["moment"] && (Spec.MomentCostReduction > 0 || Spec.RestageDivisor > 0);
         if (triggeredMoment && Owner.Creature.GetPower<DuchessEternalFormPower>() is { } eternalForm)
             await eternalForm.OnMomentEffect();
+        if (triggeredMoment && Owner.Creature.GetPower<DuchessMomentEffectConcealmentPower>() is { } silence)
+            await silence.OnMomentEffect(context, this);
         if (triggeredMoment)
             foreach (NightMustStay.Core.Models.Relics.DuchessCarianBadge badge in
                      Owner.Relics.OfType<NightMustStay.Core.Models.Relics.DuchessCarianBadge>().ToArray())
@@ -763,12 +797,11 @@ public abstract class DuchessCard : CardModel
         }
     }
 
-    private async Task DrawReactionFromPile(PlayerChoiceContext context)
+    private async Task DrawFromPile(PlayerChoiceContext context, Func<CardModel, bool> matches)
     {
         CardPile drawPile = PileType.Draw.GetPile(Owner);
         CardModel[] originalOrder = drawPile.Cards.ToArray();
-        CardModel[] choices = originalOrder
-            .Where(card => card is DuchessCard { HasReaction: true }).ToArray();
+        CardModel[] choices = originalOrder.Where(matches).ToArray();
         if (choices.Length == 0) return;
         CardModel selected = Owner.RunState.Rng.Niche.NextItem(choices);
         // Native Draw owns prevention, hand limits, history and all AfterCardDrawn

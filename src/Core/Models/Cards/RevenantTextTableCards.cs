@@ -23,7 +23,7 @@ using NightMustStay.Core.Nodes.Vfx;
 
 namespace NightMustStay.Core.Models.Cards;
 
-internal sealed class RevenantFamilyDamageVar(decimal damage)
+internal sealed class RevenantFamilyDamageVar(decimal damage, RevenantFamilyId requiredFamily)
     : DamageVar("FamilyDamage", damage, ValueProp.Move)
 {
     public override void UpdateCardPreview(
@@ -38,8 +38,8 @@ internal sealed class RevenantFamilyDamageVar(decimal damage)
         if (!runGlobalHooks || card.CombatState == null)
             return;
 
-        Creature family = RevenantSummonManager.For(card.Owner).CurrentFamilyCreature;
-        if (family == null)
+        RevenantSummonManager manager = RevenantSummonManager.For(card.Owner);
+        if (manager.CurrentFamilyId != requiredFamily || manager.CurrentFamilyCreature is not { } family)
             return;
 
         Creature enemyTarget = target != null && target.Side != family.Side
@@ -84,26 +84,24 @@ internal static class RevenantTextTableHelpers
         CardModel source,
         PlayerChoiceContext context,
         decimal amount,
-        bool all,
-        int hits = 1)
+        Creature target = null)
     {
         RevenantSummonManager manager = RevenantSummonManager.For(source.Owner);
         Creature family = manager.CurrentFamilyCreature;
-        if (family == null) return;
+        if (family == null || target is { IsAlive: false }) return;
         VigorPower vigor = family.GetPower<VigorPower>();
         decimal vigorToConsume = vigor?.Amount ?? 0m;
-        bool attacked = false;
-        for (int i = 0; i < hits; i++)
+        if (target != null)
+        {
+            await RevenantAttackEffects.FamilyDamage(context, target, amount, ValueProp.Move, family, source, manager.CurrentFamilyId);
+        }
+        else
         {
             Creature[] enemies = source.CombatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToArray();
-            if (enemies.Length == 0) break;
-            attacked = true;
-            if (all)
-                await RevenantAttackEffects.FamilyDamage(context, enemies, amount, ValueProp.Move, family, source, manager.CurrentFamilyId);
-            else
-                await RevenantAttackEffects.FamilyDamage(context, source.Owner.RunState.Rng.CombatTargets.NextItem(enemies), amount, ValueProp.Move, family, source, manager.CurrentFamilyId);
+            if (enemies.Length == 0) return;
+            await RevenantAttackEffects.FamilyDamage(context, enemies, amount, ValueProp.Move, family, source, manager.CurrentFamilyId);
         }
-        if (attacked && vigor is not null && vigorToConsume > 0m)
+        if (vigor is not null && vigorToConsume > 0m)
             await PowerCmd.ModifyAmount(context, vigor, -vigorToConsume, family, source);
     }
 }
@@ -120,23 +118,26 @@ public sealed class FrenziedThreeFingers : CardModel
 public sealed class FormationBreakerHammer : CardModel
 {
     protected override IEnumerable<DynamicVar> CanonicalVars =>
-        new DynamicVar[] { new RevenantFamilyDamageVar(20m) };
+        new DynamicVar[] { new RevenantFamilyDamageVar(22m, RevenantFamilyId.PumpkinHead),
+            new PowerVar<VulnerablePower>("Vulnerable", 2m) };
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords => IsUpgraded ? new[] { CardKeyword.Retain } : Array.Empty<CardKeyword>();
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => new[] { HoverTipFactory.FromPower<VulnerablePower>() };
     public override string PortraitPath => "res://revenant_assets/cards/formation_breaker_hammer.png";
-    public FormationBreakerHammer() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
+    public FormationBreakerHammer() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
+        Creature target = cardPlay.Target;
+        ArgumentNullException.ThrowIfNull(target);
+        await PowerCmd.Apply<VulnerablePower>(context, target, DynamicVars["Vulnerable"].BaseValue, Owner.Creature, this);
         RevenantSummonManager manager = RevenantSummonManager.For(Owner);
-        await manager.TriggerResonance(context);
         if (manager.CurrentFamilyId == RevenantFamilyId.PumpkinHead)
             await RevenantTextTableHelpers.DamageAsFamily(
                 this,
                 context,
                 DynamicVars["FamilyDamage"].BaseValue,
-                false);
+                target);
     }
-    protected override void OnUpgrade() => AddKeyword(CardKeyword.Retain);
+    protected override void OnUpgrade() => DynamicVars["FamilyDamage"].UpgradeValueBy(11m);
 }
 
 public sealed class LifeAndDeath : CardModel
@@ -156,28 +157,17 @@ public sealed class LifeAndDeath : CardModel
 
 public sealed class GiantSkeletonWrath : CardModel
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
-    {
-        new DamageVar(13m, ValueProp.Move),
-        new RevenantFamilyDamageVar(4m),
-        new RepeatVar(3),
-    };
+    protected override IEnumerable<DynamicVar> CanonicalVars => new[] { new RepeatVar(2) };
     public override string PortraitPath => "res://revenant_assets/cards/giant_skeleton_wrath.png";
-    public GiantSkeletonWrath() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
+    public GiantSkeletonWrath() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
-        ArgumentNullException.ThrowIfNull(cardPlay.Target);
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue).CompatFromCard(this).Targeting(cardPlay.Target).Execute(context);
         RevenantSummonManager manager = RevenantSummonManager.For(Owner);
-        if (manager.CurrentFamilyId == RevenantFamilyId.Skeleton)
-            await RevenantTextTableHelpers.DamageAsFamily(
-                this,
-                context,
-                DynamicVars["FamilyDamage"].BaseValue,
-                true,
-                DynamicVars.Repeat.IntValue);
+        await manager.CallFamily(context, RevenantFamilyId.Skeleton);
+        for (int i = 0; i < DynamicVars.Repeat.IntValue; i++)
+            await manager.TriggerResonance(context);
     }
-    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(4m);
+    protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
 }
 
 public sealed class SkyRendingChord : CardModel
@@ -317,7 +307,7 @@ public sealed class SoulReturn : CardModel
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         new[] { HoverTipFactory.FromPower<FreezePower>() };
     public override string PortraitPath => "res://revenant_assets/cards/soul_return.png";
-    public SoulReturn() : base(1, CardType.Skill, CardRarity.Common, TargetType.AnyEnemy) { }
+    public SoulReturn() : base(1, CardType.Skill, CardRarity.Uncommon, TargetType.AnyEnemy) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);

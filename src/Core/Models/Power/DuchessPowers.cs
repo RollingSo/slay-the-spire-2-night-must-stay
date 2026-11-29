@@ -92,6 +92,8 @@ public sealed class DuchessMomentPower : PowerModel
         {
             foreach (DuchessOldPocketwatch relic in player.Relics.OfType<DuchessOldPocketwatch>().ToArray())
                 await relic.OnMomentTwo(context);
+            if (player.Creature.GetPower<DuchessMomentFiveBlockPower>() is { } goldenMoment)
+                await goldenMoment.OnMomentTwo(context);
         }
         if (before != 5 && after == 5)
         {
@@ -111,9 +113,6 @@ public sealed class DuchessMomentPower : PowerModel
         if (before != 6 && after == 6)
             foreach (DuchessBeatPower power in player.Creature.Powers.OfType<DuchessBeatPower>().ToArray())
                 await power.OnMomentSix(context);
-        if (before != 3 && after == 3)
-            foreach (DuchessMomentFiveBlockPower power in player.Creature.Powers.OfType<DuchessMomentFiveBlockPower>().ToArray())
-                await power.OnMomentThree(context);
         if (before != 4 && after == 4)
             foreach (DuchessFutureMomentEnergyPower power in player.Creature.Powers
                          .OfType<DuchessFutureMomentEnergyPower>().ToArray())
@@ -151,6 +150,8 @@ public sealed class DuchessMomentPower : PowerModel
     {
         if (play.Card.Owner?.Creature != Owner)
             return;
+        if (play.Card is DuchessEscape)
+            return; // Escape sets Moment before its draw, in place of this play's advance.
 
         Data data = GetInternalData<Data>();
         if (data.PendingMoment is int pending)

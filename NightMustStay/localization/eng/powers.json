@@ -282,7 +282,7 @@
   "DUCHESS_BEAT_POWER.title": "Beat",
   "DUCHESS_BEAT_POWER.description": "Whenever Moment reaches 6, gain {Amount} Energy.",
   "DUCHESS_MOMENT_FIVE_BLOCK_POWER.title": "Golden Moment",
-  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "When Moment reaches 3, gain {Amount} Block.",
+  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "When you reach [gold]Moment 2[/gold], gain {Amount} [gold]Block[/gold].",
   "DUCHESS_ETERNAL_RESTAGE_POWER.title": "Eternal Restage",
   "DUCHESS_ETERNAL_RESTAGE_POWER.description": "End your turn on reaching Moment 12; at end of turn, deal 1 damage to all enemies per 3 damage dealt this turn. NL Pending end-of-turn damage: {PendingDamage}.",
   "DUCHESS_REPLAY_MOMENT_THREE_POWER.title": "Perfect Rehearsal",
@@ -294,7 +294,7 @@
   "DUCHESS_ZERO_COST_ATTACK_POWER.title": "Every Inch Counts",
   "DUCHESS_ZERO_COST_ATTACK_POWER.description": "Attacks that cost 0 deal {Amount} more damage.",
   "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.title": "Graceful Sword Dance",
-  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "When you play Dodge consecutively, deal {Amount} damage to ALL enemies.",
+  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "For every 2 [gold]Dodge[/gold] cards you play, deal {Amount} damage to ALL enemies.",
   "DUCHESS_PHANTOM_KILLER_POWER.title": "Phantom Killer",
   "DUCHESS_PHANTOM_KILLER_POWER.description": "After triggering [gold]Fatal[/gold] while [gold]Concealed[/gold] this combat, gain {Amount} [gold]Strength[/gold] at the start of the next combat.",
   "WYLDER_PURSUIT_POWER.title": "Pursuit",
@@ -348,5 +348,13 @@
   "WYLDER_MOONLIGHT_SWORD_POWER.title": "Moonlight Greatsword",
   "WYLDER_MOONLIGHT_SWORD_POWER.description": "Whenever you enter [gold]Pursuit[/gold], apply 2 [gold]Freeze[/gold] to a random enemy {Amount} times.",
   "WYLDER_FLAMELIGHT_ON_SNOW_POWER.title": "Flamelight on Snow",
-  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "The first time you gain [gold]Vigor[/gold] each turn, apply {Freeze} [gold]Freeze[/gold] to a random enemy.\nThe first time you deal Attack damage to an enemy with [gold]Freeze[/gold] each turn, gain {Vigor} [gold]Vigor[/gold]."
+  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "The first time you gain [gold]Vigor[/gold] each turn, apply {Freeze} [gold]Freeze[/gold] to a random enemy.\nThe first time you deal Attack damage to an enemy with [gold]Freeze[/gold] each turn, gain {Vigor} [gold]Vigor[/gold].",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.title": "Invitation",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.description": "At [gold]Moment 0[/gold], Skills cost {Amount} less Energy.",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.title": "Silence",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.description": "Whenever a [gold]Moment[/gold] effect triggers, gain {Amount} [gold]Concealment[/gold].",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.title": "Unseen Form",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.description": "Whenever you play a Skill at [gold]Moment 3[/gold], gain {Amount} [gold]Concealment[/gold].",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.title": "Soft Landing",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.description": "Whenever you play a card whose Energy cost matches your current [gold]Moment[/gold], draw {Amount} card(s)."
 }

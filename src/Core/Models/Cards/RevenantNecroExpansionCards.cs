@@ -116,7 +116,7 @@ public sealed class IceLightningSpear : CardModel
         new DamageVar(7m, ValueProp.Move), new PowerVar<FreezePower>("Freeze", 2m) };
     public override string PortraitPath => "res://revenant_assets/cards/ice_lightning_spear.png";
     protected override IEnumerable<IHoverTip> ExtraHoverTips => new[] { HoverTipFactory.FromPower<FreezePower>() };
-    public IceLightningSpear() : base(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy) { }
+    public IceLightningSpear() : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
     {
         ArgumentNullException.ThrowIfNull(cardPlay.Target);

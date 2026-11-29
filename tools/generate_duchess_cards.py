@@ -89,6 +89,11 @@ def combat_damage_preview(language):
                '({CalculatedDamage:diff()}ダメージを与える)'][language]
     return '{InCombat:\n' + preview + '|}'
 
+def uses_calculated_damage(row):
+    opt = row[8]
+    return opt.get('restageDivisor') or opt.get('concealedTripleDamage') or any(
+        e[0] in ('ConcealedBonusDamage', 'MomentBonusDamage', 'ShuffleDoubleDamage') for e in row[7])
+
 def effects_text(row, language, upgraded=False):
     opt = row[8] if len(row) > 8 else {}
     out = []
@@ -106,7 +111,7 @@ def effects_text(row, language, upgraded=False):
         if kind == 'Damage':
             hits = opt.get('upgradeHits', opt.get('hits', 1)) if upgraded else opt.get('hits', 1)
             target = ['对所有敌人', 'to ALL enemies', '敵全体に'][language] if opt.get('all') else ['', '', '敵1体に'][language]
-            damage_var = '{CalculatedDamage:diff()}' if opt.get('restageDivisor') or opt.get('concealedTripleDamage') or any(e[0] in ('ConcealedBonusDamage', 'MomentBonusDamage') for e in row[7]) else var
+            damage_var = '{CalculatedDamage:diff()}' if uses_calculated_damage(row) else var
             text = [f'{target}造成{var}点伤害' + (f'，共{hits}次' if hits > 1 else '') + '。',
                     f'Deal {damage_var} damage' + (' ' + target if target else '') + (f' {hits} times' if hits > 1 else '') + '.',
                     f'{target}{damage_var}ダメージを' + (f'{hits}回' if hits > 1 else '') + '与える。'][language]
@@ -121,7 +126,13 @@ def effects_text(row, language, upgraded=False):
                 'MomentEffectEnergy': ['触发[gold]时刻[/gold]效果时，获得{MomentEffectEnergy:energyIcons()}。', 'Whenever you trigger a [gold]Moment[/gold] effect, gain {MomentEffectEnergy:energyIcons()}.', '[gold]時刻[/gold]効果を発動するたび、{MomentEffectEnergy:energyIcons()}を得る。'],
                 'ConcealedStrength': [f'[gold]隐匿[/gold]时，获得{var}点[gold]力量[/gold]。', f'While [gold]Concealed[/gold], gain {var} [gold]Strength[/gold].', f'[gold]隠密[/gold]中、[gold]筋力[/gold]{var}を得る。'],
                 'ZeroCostAttackBonus': [f'耗能为0的牌攻击伤害增加{var}。', f'Attacks that cost 0 deal {var} more damage.', f'コスト0のアタックはダメージが{var}増加する。'],
-                'DodgePlayAoe': [f'连续打出[gold]闪避[/gold]时，对所有敌人造成{var}点伤害。', f'When you play [gold]Dodge[/gold] consecutively, deal {var} damage to ALL enemies.', f'[gold]回避[/gold]を連続してプレイしたとき、敵全体に{var}ダメージを与える。'],
+                'DodgePlayAoe': [f'每打出2张[gold]闪避[/gold]，对所有敌人造成{var}点伤害。', f'For every 2 [gold]Dodge[/gold] cards you play, deal {var} damage to ALL enemies.', f'[gold]回避[/gold]を2枚プレイするたび、敵全体に{var}ダメージを与える。'],
+                'DrawDodgeFromPile': [f'从[gold]抽牌堆[/gold]中抽取{var}张[gold]闪避[/gold]。', f'Draw {var} [gold]Dodge[/gold] from your [gold]draw pile[/gold].', f'[gold]山札[/gold]から[gold]回避[/gold]を{var}枚引く。'],
+                'MomentZeroSkillDiscount': [f'在[gold]时刻0[/gold]时，技能牌的耗能减少{var}。', f'At [gold]Moment 0[/gold], Skills cost {var} less Energy.', f'[gold]時刻0[/gold]の間、スキルのコストが{var}減少する。'],
+                'MomentEffectConcealment': [f'触发[gold]时刻[/gold]效果时，获得{var}层[gold]隐匿[/gold]。', f'Whenever a [gold]Moment[/gold] effect triggers, gain {var} [gold]Concealment[/gold].', f'[gold]時刻[/gold]効果が発動するたび、[gold]隠密[/gold]を{var}得る。'],
+                'MomentThreeSkillConcealment': [f'在[gold]时刻3[/gold]打出技能牌时，获得{var}层[gold]隐匿[/gold]。', f'Whenever you play a Skill at [gold]Moment 3[/gold], gain {var} [gold]Concealment[/gold].', f'[gold]時刻3[/gold]でスキルをプレイするたび、[gold]隠密[/gold]を{var}得る。'],
+                'MomentMatchingCostDraw': [f'打出耗能与当前[gold]时刻[/gold]相同的牌时，抽{var}张牌。', f'Whenever you play a card whose Energy cost matches your current [gold]Moment[/gold], draw {var} card.', f'現在の[gold]時刻[/gold]と同じコストのカードをプレイするたび、カードを{var}枚引く。'],
+                'ShuffleDoubleDamage': ['这张牌每次被洗入[gold]抽牌堆[/gold]时，伤害翻倍。\n打出后重置此加成。', 'Each time this card is shuffled into your [gold]draw pile[/gold], double its damage.\nReset this bonus after playing it.', 'このカードが[gold]山札[/gold]に加えてシャッフルされるたび、ダメージが2倍になる。\nプレイ後、この効果によるダメージ増加がリセットされる。'],
                 'ConcealedKillNextCombatStrength': [f'若本场战斗中在[gold]隐匿[/gold]状态下[gold]斩杀[/gold]敌人，在下场战斗开始时获得{var}点[gold]力量[/gold]。', f'If you trigger [gold]Fatal[/gold] while [gold]Concealed[/gold] this combat, gain {var} [gold]Strength[/gold] at the start of the next combat.', f'この戦闘中に[gold]隠密[/gold]状態で[gold]リーサル[/gold]を発動したなら、次の戦闘開始時に[gold]筋力[/gold]{var}を得る。'],
                 'ReturnSelfToHand': ['每当[gold]时刻[/gold]到达5时，将这张牌加入[gold]手牌[/gold]。', 'Whenever [gold]Moment[/gold] reaches 5, return this card to your [gold]hand[/gold].', '[gold]時刻[/gold]が5に到達するたび、このカードを[gold]手札[/gold]に戻す。'],
                 'ShuffleHandAllDraw': ['将所有[gold]手牌[/gold]洗入[gold]抽牌堆[/gold]，抽等同于洗入数量的牌。', 'Shuffle your entire [gold]hand[/gold] into your [gold]draw pile[/gold], then draw that many cards.', '[gold]手札[/gold]をすべて[gold]山札[/gold]に加えてシャッフルし、同じ枚数引く。'],
@@ -149,7 +160,7 @@ def effects_text(row, language, upgraded=False):
                 'EndTurnDodge': [f'回合结束时，将{var}张[gold]{dodge}[/gold]洗入[gold]抽牌堆[/gold]。', f'At the end of your turn, shuffle {var} [gold]{dodge}[/gold] into your [gold]draw pile[/gold].', f'ターン終了時、[gold]{dodge}[/gold]を{var}枚[gold]山札[/gold]に加えてシャッフルする。'],
                 'EndTurnRetain': [f'本回合结束时，[gold]保留[/gold]最多{var}张[gold]手牌[/gold]。', f'At the end of this turn, [gold]retain[/gold] up to {var} cards from your [gold]hand[/gold].', f'このターン終了時、[gold]手札[/gold]から最大{var}枚保留する。'],
                 'MomentFiveFirstEnergy': ['到达[gold]时刻6[/gold]时，获得{MomentFiveFirstEnergy:energyIcons()}。', 'Whenever [gold]Moment[/gold] reaches 6, gain {MomentFiveFirstEnergy:energyIcons()}.', '[gold]時刻[/gold]が6に到達するたび、{MomentFiveFirstEnergy:energyIcons()}を得る。'],
-                'MomentFiveBlock': [f'到达[gold]时刻3[/gold]时，获得{var}点[gold]格挡[/gold]。', f'When you reach [gold]Moment 3[/gold], gain {var} [gold]Block[/gold].', f'[gold]時刻3[/gold]に到達したとき、[gold]ブロック[/gold]{var}を得る。'],
+                'MomentFiveBlock': [f'到达[gold]时刻2[/gold]时，获得{var}点[gold]格挡[/gold]。', f'When you reach [gold]Moment 2[/gold], gain {var} [gold]Block[/gold].', f'[gold]時刻2[/gold]に到達したとき、[gold]ブロック[/gold]{var}を得る。'],
                 'MomentTwelveEndTurn': ['到达[gold]时刻12[/gold]时，结束你的回合。', 'When you reach [gold]Moment 12[/gold], end your turn.', '[gold]時刻12[/gold]に到達したとき、ターンを終了する。'],
                 'RestageEndTurnAoe': [f'本回合每造成过{var}点伤害，回合结束时对所有敌人造成1点伤害。', f'At end of turn, deal 1 damage to ALL enemies for every {var} damage you dealt this turn.', f'このターン与えたダメージ{var}につき、ターン終了時に敵全体へ1ダメージを与える。'],
                 'ReplayMomentThree': ['本回合内，重放你在[gold]时刻3[/gold]打出的卡牌。', 'This turn, replay cards you play at [gold]Moment 3[/gold].', 'このターン、[gold]時刻3[/gold]でプレイしたカードをリプレイする。'],
@@ -180,11 +191,11 @@ def effects_text(row, language, upgraded=False):
                 'Replay': [f'[gold]重放[/gold]{var}。', f'[gold]Replay[/gold] {var}.', f'[gold]リプレイ[/gold]{var}。'],
                 'NextTurnEnergy': ['下回合开始时，获得{NextTurnEnergy:energyIcons()}。', 'At the start of next turn, gain {NextTurnEnergy:energyIcons()}.', '次のターン開始時、{NextTurnEnergy:energyIcons()}を得る。'],
                 'NextTurnDraw': [f'下回合开始时，抽{var}张牌。', f'At the start of next turn, draw {var} cards.', f'次のターン開始時、カードを{var}枚引く。'],
-                'NextTurnEnergyAndDraw': [f'下回合开始时，获得1能量并抽{var}张牌。', f'At the start of next turn, gain 1 Energy and draw {var} card(s).', f'次のターン開始時、エナジーを1得て、カードを{var}枚引く。'],
+                'NextTurnEnergyAndDraw': [f'下回合开始时，获得1能量并抽{var}张牌。', f'At the start of next turn, gain 1 Energy and draw {var} card.', f'次のターン開始時、エナジーを1得て、カードを{var}枚引く。'],
                 'RadiantBladeToDraw': [f'将{var}张[gold]{["辉剑", "Glintblade", "輝剣"][language] + ("+" if upgraded and opt.get("upgradeTokens") else "")}[/gold]洗入[gold]抽牌堆[/gold]。', f'Shuffle {var} [gold]{"Glintblade+" if upgraded and opt.get("upgradeTokens") else "Glintblade"}[/gold] cards into your [gold]draw pile[/gold].', f'[gold]{"輝剣+" if upgraded and opt.get("upgradeTokens") else "輝剣"}[/gold]を{var}枚[gold]山札[/gold]に加えてシャッフルする。'],
                 'InstinctRadiantBladesToDraw': [f'将{var}张带有[gold]本能[/gold]的[gold]{"辉剑+" if upgraded and opt.get("upgradeTokens") else "辉剑"}[/gold]洗入[gold]抽牌堆[/gold]。', f'Shuffle {var} [gold]{"Glintblade+" if upgraded and opt.get("upgradeTokens") else "Glintblade"}[/gold] cards with [gold]Instinct[/gold] into your [gold]draw pile[/gold].', f'[gold]本能[/gold]を付与した[gold]{"輝剣+" if upgraded and opt.get("upgradeTokens") else "輝剣"}[/gold]を{var}枚[gold]山札[/gold]に加えてシャッフルする。'],
                 'MomentDamage': [f'造成等同于当前[gold]时刻[/gold]的伤害{("X+1" if upgraded and opt.get("upgradeX") else "X") if opt.get("xCost") else "1"}次。', f'Deal damage equal to your current [gold]Moment[/gold] {("X+1" if upgraded and opt.get("upgradeX") else "X") if opt.get("xCost") else "once"}.', f'現在の[gold]時刻[/gold]に等しいダメージを{("X+1" if upgraded and opt.get("upgradeX") else "X") if opt.get("xCost") else "1"}回与える。'],
-                'MomentExtraHits': [f'伤害次数+{var}。', f'Hit {var} additional times.', f'攻撃回数+{var}。'],
+                'MomentExtraHits': [f'额外造成{var}次伤害。', f'Hit {var} more time.', f'追加で{var}回ダメージを与える。'],
                 'ReturnSelfToDrawTop': ['将这张牌放到[gold]抽牌堆[/gold]顶部。', 'Put this card on top of your [gold]draw pile[/gold].', 'このカードを[gold]山札[/gold]の一番上に置く。'],
                 'RadiantBladeToHand': [f'将{var}张[gold]{["辉剑", "Glintblade", "輝剣"][language] + ("+" if upgraded and opt.get("upgradeTokens") else "")}[/gold]加入[gold]手牌[/gold]。', f'Add {var} [gold]{"Glintblade+" if upgraded and opt.get("upgradeTokens") else "Glintblade"}[/gold] cards to your [gold]hand[/gold].', f'[gold]{"輝剣+" if upgraded and opt.get("upgradeTokens") else "輝剣"}[/gold]を{var}枚[gold]手札[/gold]に加える。'],
                 'RadiantBladeTurns': [f'接下来X{"+1" if upgraded and opt.get("upgradeX") else ""}个回合，在回合开始时将1张[gold]辉剑[/gold]加入[gold]手牌[/gold]。', f'For the next X{"+1" if upgraded and opt.get("upgradeX") else ""} turns, add 1 [gold]Glintblade[/gold] to your [gold]hand[/gold] at the start of your turn.', f'次のX{"+1" if upgraded and opt.get("upgradeX") else ""}ターンの間、ターン開始時に[gold]輝剣[/gold]1枚を[gold]手札[/gold]に加える。'],
@@ -291,7 +302,7 @@ def chinese_card_table():
             text = effects_text(row, 0, upgraded)
             for effect in row[7]:
                 key = 'Block' if effect[0] in ('AllyBlock', 'BlockPerExhaust') else 'ExtraDamage' if effect[0] in ('ConcealedBonusDamage', 'MomentBonusDamage', 'RewindDamage') else effect[0]
-                if effect[0] == 'Damage' and (opt.get('restageDivisor') or opt.get('concealedTripleDamage') or any(e[0] in ('ConcealedBonusDamage', 'MomentBonusDamage') for e in row[7])):
+                if effect[0] == 'Damage' and uses_calculated_damage(row):
                     key = 'CalculatedDamage'
                 value = effect[2] if upgraded else effect[1]
                 value_text = str(int(value)) if int(value) == value else str(value)
@@ -301,10 +312,13 @@ def chinese_card_table():
                 text = text.replace('{CalculationBase:diff()}', '6')
             text = re.sub(r'\{InCombat:\n(.*?)\|\}',
                           lambda match: '\n仅战斗中显示：' + match.group(1), text, flags=re.DOTALL)
+            if opt.get('innate') or (upgraded and opt.get('upgradeInnate')):
+                text = '固有。\n' + text
             rendered.append(text.replace('[gold]', '').replace('[/gold]', '')
                             .replace('\n', '<br>').replace('|', '\\|'))
         category = rarity_names[row[6]] + type_names[row[5]]
-        lines.append(f'| {row[1]} | {category} | {row[4]} | {rendered[0]} | {rendered[1]} |')
+        cost = f'{row[4]} → {opt["upgradeCost"]}' if opt.get('upgradeCost', -1) >= 0 else row[4]
+        lines.append(f'| {row[1]} | {category} | {cost} | {rendered[0]} | {rendered[1]} |')
     return '\n'.join(lines) + '\n'
 
 def outputs():
@@ -317,6 +331,8 @@ def outputs():
         opt = options[0] if options else {}
         effect_code = ', '.join(f'new("{e[0]}", {e[1]}m, {e[2]}m, "{e[3] if len(e)>3 else ""}")' for e in effects)
         flags = ', '.join(f'{key}: {str(opt.get(value, False)).lower()}' for key, value in [('All','all'),('Exhaust','exhaust'),('Retain','retain'),('UpgradeTokens','upgradeTokens'),('Reaction','reaction'),('ShuffleSelf','shuffleSelf'),('UpgradeRetain','upgradeRetain'),('UpgradeInnate','upgradeInnate'),('UpgradeRemoveExhaust','upgradeRemoveExhaust'),('TargetSelf','targetSelf'),('XCost','xCost'),('UpgradeX','upgradeX'),('MultiplayerOnly','multiplayerOnly'),('ConcealedTripleDamage','concealedTripleDamage'),('MomentCostReductionDynamic','momentCostReductionDynamic')])
+        if opt.get('innate'):
+            flags += ', Innate: true'
         code.append(f'["Duchess{name}"] = new({cost}, CardType.{kind}, CardRarity.{rarity}, new DuchessEffect[] {{ {effect_code} }}, Hits: {opt.get("hits",1)}, UpgradeHits: {opt.get("upgradeHits",-1)}, ConcealedCostReduction: {opt.get("concealedCostReduction",0)}, {flags}, Moment: {opt.get("moment",-1)}, UpgradedMoment: {opt.get("upgradedMoment",-1)}, UpgradeCost: {opt.get("upgradeCost",-1)}, MomentCostReduction: {opt.get("momentCostReduction",0)}, RestageDivisor: {opt.get("restageDivisor",0)}, SecondaryMoment: {opt.get("secondaryMoment",-1)}),')
     code.append('}; }')
     for row in ROWS:
@@ -386,14 +402,14 @@ def main():
     validate_upgrade_contracts()
     mismatches = []
     for path, content in outputs():
+        matches = path.exists() and path.read_text(encoding='utf-8-sig') == content
+        if not matches and path.suffix == '.json' and path.exists():
+            # Preserve the key order and formatting of unchanged shared localization.
+            matches = json.loads(path.read_text(encoding='utf-8-sig')) == json.loads(content)
+        if matches:
+            continue
         if args.check:
-            matches = path.exists() and path.read_text(encoding='utf-8-sig') == content
-            if not matches and path.suffix == '.json' and path.exists():
-                # Formatting-only differences in shared localization tables are
-                # unrelated to Duchess data and should not fail the export check.
-                matches = json.loads(path.read_text(encoding='utf-8-sig')) == json.loads(content)
-            if not matches:
-                mismatches.append(str(path.relative_to(ROOT)))
+            mismatches.append(str(path.relative_to(ROOT)))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding='utf-8', newline='\n')

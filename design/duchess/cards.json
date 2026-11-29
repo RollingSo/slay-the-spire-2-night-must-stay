@@ -50,7 +50,7 @@
     ],
     {
       "moment": 6,
-      "restageDivisor": 3,
+      "restageDivisor": 2,
       "upgradeRetain": true,
       "targetSelf": false
     }
@@ -86,7 +86,7 @@
       [
         "Damage",
         7,
-        7
+        9
       ],
       [
         "Draw",
@@ -214,11 +214,11 @@
     [
       [
         "Damage",
-        7,
-        9
+        9,
+        12
       ],
       [
-        "Replay",
+        "MomentExtraHits",
         1,
         1,
         "moment"
@@ -261,14 +261,14 @@
       [
         "Damage",
         10,
-        10,
+        14,
         "moment"
       ]
     ],
     {
       "moment": 0,
       "all": true,
-      "upgradeInnate": true
+      "innate": true
     }
   ],
   [
@@ -465,12 +465,13 @@
       ],
       [
         "Vulnerable",
-        2,
-        3,
-        "concealed"
+        1,
+        2
       ]
     ],
-    {}
+    {
+      "concealedCostReduction": 1
+    }
   ],
   [
     "PoisedExit",
@@ -484,7 +485,7 @@
       [
         "Block",
         7,
-        7
+        9
       ],
       [
         "WeakAll",
@@ -672,23 +673,17 @@
     "Soft Landing",
     "静かな着地",
     1,
-    "Skill",
+    "Power",
     "Uncommon",
     [
       [
-        "Block",
-        6,
-        6
-      ],
-      [
-        "Concealment",
-        2,
-        3,
-        "moment"
+        "MomentMatchingCostDraw",
+        1,
+        1
       ]
     ],
     {
-      "moment": 1
+      "upgradeCost": 0
     }
   ],
   [
@@ -792,7 +787,7 @@
       [
         "Damage",
         7,
-        7
+        8
       ],
       [
         "AoeDamage",
@@ -817,25 +812,19 @@
     "邀舞",
     "Invitation",
     "舞への誘い",
-    0,
-    "Skill",
+    1,
+    "Power",
     "Uncommon",
     [
       [
-        "ChooseDrawToTop",
+        "MomentZeroSkillDiscount",
         1,
         1
-      ],
-      [
-        "SetMoment",
-        0,
-        0
       ]
     ],
     {
-      "exhaust": true,
-      "upgradeRemoveExhaust": true,
-      "targetSelf": true
+      "targetSelf": true,
+      "upgradeCost": 0
     }
   ],
   [
@@ -850,7 +839,7 @@
       [
         "Block",
         4,
-        4
+        7
       ],
       [
         "ChooseDrawToTop",
@@ -859,8 +848,6 @@
       ]
     ],
     {
-      "exhaust": true,
-      "upgradeRemoveExhaust": true,
       "targetSelf": true
     }
   ],
@@ -1124,18 +1111,19 @@
     "Uncommon",
     [
       [
-        "ExhaustHandUpTo",
-        2,
-        2
+        "SetMoment",
+        0,
+        0
       ],
       [
-        "BlockPerExhaust",
-        5,
-        7
+        "DrawDodgeFromPile",
+        1,
+        1
       ]
     ],
     {
-      "targetSelf": true
+      "targetSelf": true,
+      "upgradeCost": 0
     }
   ],
   [
@@ -1221,7 +1209,7 @@
       [
         "Damage",
         8,
-        8
+        9
       ],
       [
         "Vulnerable",
@@ -1272,13 +1260,14 @@
       [
         "Damage",
         7,
-        9
+        7
       ]
     ],
     {
       "reaction": true,
       "all": true,
-      "hits": 2
+      "hits": 2,
+      "upgradeHits": 3
     }
   ],
   [
@@ -1293,12 +1282,12 @@
       [
         "Damage",
         11,
-        15
+        13
       ],
       [
         "DrawReactionDamageBoost",
         8,
-        8
+        9
       ]
     ],
     {
@@ -1448,19 +1437,18 @@
     "噤声",
     "Silence",
     "静寂",
-    2,
-    "Attack",
+    1,
+    "Power",
     "Rare",
     [
       [
-        "Damage",
-        11,
-        15
+        "MomentEffectConcealment",
+        1,
+        1
       ]
     ],
     {
-      "retain": true,
-      "concealedTripleDamage": true
+      "upgradeCost": 0
     }
   ],
   [
@@ -1519,8 +1507,8 @@
     [
       [
         "MomentFiveBlock",
-        5,
-        7
+        4,
+        6
       ]
     ],
     {
@@ -1601,19 +1589,19 @@
     "化为无形",
     "Unseen Form",
     "見えざる姿",
-    0,
-    "Skill",
+    1,
+    "Power",
     "Uncommon",
     [
       [
-        "Concealment",
-        3,
-        4
+        "MomentThreeSkillConcealment",
+        2,
+        2
       ]
     ],
     {
-      "exhaust": true,
-      "targetSelf": true
+      "targetSelf": true,
+      "upgradeInnate": true
     }
   ],
   [
@@ -1764,7 +1752,7 @@
     "平行时空",
     "Parallel Time",
     "並行時空",
-    1,
+    0,
     "Skill",
     "Uncommon",
     [
@@ -1814,8 +1802,29 @@
     [["ConcealedKillNextCombatStrength", 3, 3]], {"upgradeCost": 0}
   ],
   [
-    "GreatCaria", "伟哉卡利亚", "Carian Grandeur", "グレート・カーリア", 3, "Attack", "Rare",
-    [["Damage", 24, 32]], {"all": true, "reaction": true}
+    "GreatCaria",
+    "伟哉卡利亚",
+    "Carian Grandeur",
+    "グレート・カーリア",
+    3,
+    "Attack",
+    "Rare",
+    [
+      [
+        "Damage",
+        9,
+        12
+      ],
+      [
+        "ShuffleDoubleDamage",
+        1,
+        1
+      ]
+    ],
+    {
+      "all": true,
+      "reaction": true
+    }
   ],
   [
     "CarnivalNight", "狂欢夜", "Carnival Night", "狂歓の夜", 0, "Skill", "Uncommon",

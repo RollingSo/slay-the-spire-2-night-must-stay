@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -60,6 +61,18 @@ internal static class CardGlossaryRegression
                             throw new Exception("Undying March must not show its unapplied power.");
                         var extraGetter = typeof(CardModel).GetProperty("ExtraHoverTips", BindingFlags.Instance | BindingFlags.NonPublic)!;
                         IHoverTip[] originalExtras = ((IEnumerable<IHoverTip>)extraGetter.GetValue(card)!).ToArray();
+                        if (card is GurranqBeastClaw)
+                        {
+                            var charged = (GurranqBeastClaw)originalExtras.OfType<CardHoverTip>().Single().Card;
+                            int unchargedDamage = upgraded ? 17 : 13;
+                            int chargedDamage = upgraded ? 32 : 23;
+                            charged.DynamicVars.Damage.UpdateCardPreview(charged, CardPreviewMode.Normal, null, false);
+                            if (card.DynamicVars.Damage.IntValue != unchargedDamage
+                                || charged.DynamicVars.Damage.PreviewValue != chargedDamage
+                                || !Regex.IsMatch(card.GetDescriptionForPile(PileType.None), $@"(?<!\d){unchargedDamage}(?!\d)")
+                                || !Regex.IsMatch(charged.GetDescriptionForPile(PileType.None), $@"(?<!\d){chargedDamage}(?!\d)"))
+                                throw new Exception("Gurranq's Beast Claw must show 13/17 uncharged and 23/32 in its charged hover preview.");
+                        }
                         foreach (IHoverTip preview in originalExtras.Where(tip => tip is CardHoverTip || tip.CanonicalModel is PowerModel power
                             && new[] { typeof(HelenStepStrikePower), typeof(HelenRetreatPower), typeof(FrederickHeavyHammerPower),
                                 typeof(FrederickHeadbuttPower), typeof(SebastianRoarPower), typeof(SebastianSlamPower) }.Contains(power.GetType())))

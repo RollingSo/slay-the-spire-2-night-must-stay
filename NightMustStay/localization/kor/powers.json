@@ -282,7 +282,7 @@
   "DUCHESS_BEAT_POWER.title": "박자",
   "DUCHESS_BEAT_POWER.description": "시각이 6에 도달할 때마다 에너지를 {Amount} 얻습니다.",
   "DUCHESS_MOMENT_FIVE_BLOCK_POWER.title": "황금의 시각",
-  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "시각이 3에 도달하면 방어도를 {Amount} 얻습니다.",
+  "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": "[gold]시각 2[/gold]에 도달하면 [gold]방어도[/gold]를 {Amount} 얻습니다.",
   "DUCHESS_ETERNAL_RESTAGE_POWER.title": "끝나지 않는 재상영",
   "DUCHESS_ETERNAL_RESTAGE_POWER.description": "시각 12에 도달하면 턴을 종료합니다. 턴 종료 시 이번 턴에 준 피해 3마다 모든 적에게 피해를 1 줍니다. NL 이번 턴 종료 시 줄 피해: {PendingDamage}.",
   "DUCHESS_REPLAY_MOMENT_THREE_POWER.title": "완벽한 예행연습",
@@ -294,7 +294,7 @@
   "DUCHESS_ZERO_COST_ATTACK_POWER.title": "한 치의 우위",
   "DUCHESS_ZERO_COST_ATTACK_POWER.description": "비용이 0인 공격 카드의 피해가 {Amount} 증가합니다.",
   "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.title": "우아한 검무",
-  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "회피를 연달아 사용하면 모든 적에게 피해를 {Amount} 줍니다.",
+  "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": "[gold]회피[/gold]를 2장 사용할 때마다 모든 적에게 피해를 {Amount} 줍니다.",
   "DUCHESS_PHANTOM_KILLER_POWER.title": "환영 살기",
   "DUCHESS_PHANTOM_KILLER_POWER.description": "이번 전투에서 [gold]은폐[/gold] 상태로 [gold]치명타[/gold]를 발동하면, 다음 전투 시작 시 [gold]힘[/gold]을 {Amount} 얻습니다.",
   "WYLDER_PURSUIT_POWER.title": "추격",
@@ -348,5 +348,13 @@
   "WYLDER_MOONLIGHT_SWORD_POWER.title": "월광검",
   "WYLDER_MOONLIGHT_SWORD_POWER.description": "[gold]추격[/gold]에 진입할 때마다 무작위 적 하나에게 [gold]동상[/gold]을 2, {Amount}회 부여합니다.",
   "WYLDER_FLAMELIGHT_ON_SNOW_POWER.title": "눈을 비추는 불빛",
-  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "매 턴 처음으로 [gold]활력[/gold]을 얻을 때, 무작위 적 하나에게 [gold]동상[/gold]을 {Freeze} 부여합니다.\n매 턴 처음으로 [gold]동상[/gold]이 있는 적에게 공격 피해를 준 후, [gold]활력[/gold]을 {Vigor} 얻습니다."
+  "WYLDER_FLAMELIGHT_ON_SNOW_POWER.description": "매 턴 처음으로 [gold]활력[/gold]을 얻을 때, 무작위 적 하나에게 [gold]동상[/gold]을 {Freeze} 부여합니다.\n매 턴 처음으로 [gold]동상[/gold]이 있는 적에게 공격 피해를 준 후, [gold]활력[/gold]을 {Vigor} 얻습니다.",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.title": "춤의 초대",
+  "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.description": "[gold]시각 0[/gold]일 때 스킬의 비용이 {Amount} 감소합니다.",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.title": "침묵",
+  "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.description": "[gold]시각[/gold] 효과가 발동할 때마다 [gold]은폐[/gold]를 {Amount} 얻습니다.",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.title": "보이지 않는 모습",
+  "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.description": "[gold]시각 3[/gold]에 스킬을 사용할 때마다 [gold]은폐[/gold]를 {Amount} 얻습니다.",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.title": "소리 없는 착지",
+  "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.description": "현재 [gold]시각[/gold]과 비용이 같은 카드를 사용할 때마다 카드를 {Amount}장 뽑습니다."
 }

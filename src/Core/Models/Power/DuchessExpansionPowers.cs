@@ -184,7 +184,7 @@ public sealed class DuchessMomentFiveBlockPower : PowerModel
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
-    public async Task OnMomentThree(PlayerChoiceContext context)
+    public async Task OnMomentTwo(PlayerChoiceContext context)
     {
         Flash();
         await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);

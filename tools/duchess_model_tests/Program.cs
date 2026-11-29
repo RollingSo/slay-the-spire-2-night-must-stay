@@ -903,8 +903,8 @@ if (deathLightning.DynamicVars.Damage.BaseValue != 5 || deathLightning.DynamicVa
     || deathLightning.DynamicVars["ChargeHits"].IntValue != 3 || deathLightning.DynamicVars.Cards.IntValue != 2)
     throw new Exception("Death Lightning upgrade must only increase charged hits and recovery.");
 var iceSpear = ModelDb.Card<IceLightningSpear>().ToMutable();
-if (iceSpear.DynamicVars.Damage.BaseValue != 7 || iceSpear.DynamicVars["Freeze"].IntValue != 2)
-    throw new Exception("Ice Lightning Spear base must deal 7 and apply 2 Frostbite.");
+if (iceSpear.Rarity != CardRarity.Common || iceSpear.DynamicVars.Damage.BaseValue != 7 || iceSpear.DynamicVars["Freeze"].IntValue != 2)
+    throw new Exception("Ice Lightning Spear must be Common, deal 7 and apply 2 Frostbite.");
 iceSpear.UpgradeInternal();
 if (iceSpear.DynamicVars.Damage.BaseValue != 9 || iceSpear.DynamicVars["Freeze"].IntValue != 3)
     throw new Exception("Ice Lightning Spear upgrade must deal 9 and apply 3 Frostbite.");
@@ -932,8 +932,7 @@ if (beaststone.DynamicVars.Damage.BaseValue != 7) throw new Exception("Beastston
 beaststone.UpgradeInternal();
 if (beaststone.DynamicVars.Damage.BaseValue != 9 || beaststone.DynamicVars["Strength"].IntValue != 2)
     throw new Exception("Beaststone must preserve its existing upgrade.");
-if (ModelDb.Card<SoulChargingClaw>().DynamicVars["Weak"].IntValue != 3)
-    throw new Exception("Soul Charging Claw must apply 3 Weak.");
+RevenantCardBalanceRegression.Run();
 Console.WriteLine("PASS: nine Revenant balance changes and all Lightning Strike pile-transition pairs.");
 foreach (var kind in Enum.GetValues<NightMustStay.Core.Nodes.Vfx.DuchessAttackVfx.Kind>())
 {
@@ -1045,7 +1044,7 @@ foreach (var entry in DuchessCardCatalog.All)
         {
             "AllyBlock" or "BlockPerExhaust" => "Block",
             "Damage" when entry.Value.RestageDivisor > 0 || entry.Value.ConcealedTripleDamage
-                || entry.Value.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage") => "CalculationBase",
+                || entry.Value.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage" or "ShuffleDoubleDamage") => "CalculationBase",
             "ConcealedBonusDamage" or "MomentBonusDamage" => "ExtraDamage",
             "MomentDamage" => effect.Amount > 0 ? "ExtraDamage" : "CalculationBase",
             "RewindDamage" => "ExtraDamage",
@@ -1062,7 +1061,7 @@ foreach (var entry in DuchessCardCatalog.All)
         {
             "AllyBlock" or "BlockPerExhaust" => "Block",
             "Damage" when entry.Value.RestageDivisor > 0 || entry.Value.ConcealedTripleDamage
-                || entry.Value.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage") => "CalculationBase",
+                || entry.Value.Effects.Any(e => e.Kind is "ConcealedBonusDamage" or "MomentBonusDamage" or "ShuffleDoubleDamage") => "CalculationBase",
             "ConcealedBonusDamage" or "MomentBonusDamage" => "ExtraDamage",
             "MomentDamage" => effect.Amount > 0 ? "ExtraDamage" : "CalculationBase",
             "RewindDamage" => "ExtraDamage",
@@ -1259,7 +1258,7 @@ var ancientDuchessCards = DuchessCardCatalog.All
 if (!ancientDuchessCards.SetEquals(new[] { nameof(DuchessGrandBearing), nameof(DuchessEternalRestage) })
     || transcendence.ContainsKey(ModelDb.Card<DuchessEternalRestage>().Id))
     throw new Exception("Eternal Restage must remain eligible for Dusty Tome.");
-foreach (string id in new[] { nameof(DuchessSoftLanding), nameof(DuchessDistraction) })
+foreach (string id in new[] { nameof(DuchessDistraction) })
 {
     var conceal = DuchessCardCatalog.All[id].Effects.Single(e => e.Kind == "Concealment");
     if (conceal.Amount != 2 || conceal.Upgraded != 3)
@@ -1274,7 +1273,7 @@ var quiet = DuchessCardCatalog.All[nameof(DuchessQuietude)];
 var parallel = DuchessCardCatalog.All[nameof(DuchessParallelTime)];
 if (quiet.Cost != 0 || quiet.Rarity != CardRarity.Common || quiet.Type != CardType.Skill
     || quiet.Effects[0] != new DuchessEffect("ShuffleHand", 1, 1) || quiet.Effects[1] != new DuchessEffect("Concealment", 1, 2)
-    || parallel.Cost != 1 || parallel.Rarity != CardRarity.Uncommon || parallel.Type != CardType.Skill || parallel.Moment != 3
+    || parallel.Cost != 0 || parallel.Rarity != CardRarity.Uncommon || parallel.Type != CardType.Skill || parallel.Moment != 3
     || !parallel.UpgradeRetain || parallel.Effects[0] != new DuchessEffect("SetMoment", 0, 0) || parallel.Effects[1] != new DuchessEffect("Draw", 2, 2, "moment"))
     throw new Exception("Quietude or Parallel Time specification differs from the supplied table.");
 if (ModelDb.Card<DuchessQuietude>().TargetType != TargetType.Self || ModelDb.Card<DuchessParallelTime>().TargetType != TargetType.Self)
@@ -1283,11 +1282,11 @@ var piercerUpgrade = ModelDb.Card<DuchessCarianPiercer>().ToMutable();
 if (piercerUpgrade.DynamicVars.Damage.BaseValue != 11
     || piercerUpgrade.DynamicVars["DrawReactionDamageBoost"].BaseValue != 8)
     throw new Exception("Carian Piercer must start at 11 damage and gain 8 damage on draw.");
-MegaCrit.Sts2.Core.Commands.CardCmd.Upgrade(piercerUpgrade);
-if (piercerUpgrade.DynamicVars.Damage.BaseValue != 15
-    || piercerUpgrade.DynamicVars["DrawReactionDamageBoost"].BaseValue != 8
-    || piercerUpgrade.DynamicVars["DrawReactionDamageBoost"].WasJustUpgraded)
-    throw new Exception("Carian Piercer upgrade must change only its base damage to 15.");
+NightMustStay.Core.Compatibility.Sts2BranchCompat.UpgradeInternal(piercerUpgrade);
+if (piercerUpgrade.DynamicVars.Damage.BaseValue != 13
+    || piercerUpgrade.DynamicVars["DrawReactionDamageBoost"].BaseValue != 9
+    || !piercerUpgrade.DynamicVars["DrawReactionDamageBoost"].WasJustUpgraded)
+    throw new Exception("Carian Piercer upgrade must increase its damage to 13 and its on-draw bonus to 9.");
 foreach (string blade in new[] { nameof(DuchessGoldenBlade), nameof(DuchessDeathBlade) })
 {
     var spec = DuchessCardCatalog.All[blade];
@@ -1308,8 +1307,9 @@ if (lorettaSlash.Cost != 5 || !lorettaSlash.All || !lorettaSlash.MomentCostReduc
     || lorettaSlash.Effects[0] != new DuchessEffect("Damage", 11, 14))
     throw new Exception("Loretta's Slash must use native AOE and Moment-based energy reduction.");
 var greatCaria = DuchessCardCatalog.All[nameof(DuchessGreatCaria)];
-if (!greatCaria.All || !greatCaria.Reaction || greatCaria.Effects[0] != new DuchessEffect("Damage", 24, 32))
-    throw new Exception("Great Caria must be Reaction AOE for 24/32 damage.");
+if (!greatCaria.All || !greatCaria.Reaction || greatCaria.Effects[0] != new DuchessEffect("Damage", 9, 12)
+    || greatCaria.Effects[1].Kind != "ShuffleDoubleDamage")
+    throw new Exception("Carian Grandeur must be Reaction AOE for 9/12 damage, doubled on each shuffle.");
 var sacredHalo = ModelDb.Card<DuchessSacredHalo>().ToMutable();
 if (sacredHalo.Keywords.Contains(CardKeyword.Retain)) throw new Exception("Sacred Halo must not retain before upgrade.");
 sacredHalo.UpgradeInternal();
@@ -1351,11 +1351,8 @@ var escape = ModelDb.Card<DuchessEscape>().ToMutable();
 if (DuchessCardCatalog.All.ContainsKey("DuchessPerfectRehearsal")
     || escape.EnergyCost.Canonical != 1 || escape.Type != CardType.Skill
     || escape.Rarity != CardRarity.Uncommon || escape.TargetType != TargetType.Self
-    || escape.DynamicVars.ContainsKey("LoseConcealment")
-    || escape.DynamicVars["ExhaustHandUpTo"].BaseValue != 2
-    || escape.DynamicVars.Block.BaseValue != 5 || !escape.GainsBlock
-    || escape.Keywords.Contains(CardKeyword.Exhaust))
-    throw new Exception("Escape must cost 1, exhaust up to 2 hand cards and gain 5 Block per card without losing Concealment.");
+    || escape.DynamicVars["SetMoment"].BaseValue != 0 || escape.DynamicVars["DrawDodgeFromPile"].BaseValue != 1)
+    throw new Exception("Escape must cost 1, set Moment to 0, and draw a Dodge.");
 escape.Owner = rewindPlayer;
 var escapeConcealment = (DuchessConcealmentPower)ModelDb.Power<DuchessConcealmentPower>().ToMutable();
 typeof(PowerModel).GetProperty("Owner")!.SetValue(escapeConcealment, rewindCreature);
@@ -1373,11 +1370,9 @@ foreach (int stacks in new[] { 0, 1, 2, 3 })
         throw new Exception($"Base Escape must not require Concealment; tested {stacks}.");
 }
 escape.UpgradeInternal();
-if (escape.DynamicVars.ContainsKey("LoseConcealment")
-    || escape.DynamicVars["ExhaustHandUpTo"].BaseValue != 2
-    || escape.DynamicVars.Block.BaseValue != 7 || !escape.GainsBlock
-    || !escape.DynamicVars.Block.WasJustUpgraded)
-    throw new Exception("Escape upgrade must only increase Block per exhausted card from 5 to 7.");
+if (escape.EnergyCost.GetWithModifiers(CostModifiers.Local) != 0 || escape.DynamicVars["SetMoment"].WasJustUpgraded
+    || escape.DynamicVars["DrawDodgeFromPile"].WasJustUpgraded)
+    throw new Exception("Escape upgrade must only reduce its cost to 0.");
 foreach (int stacks in new[] { 0, 1, 2, 3 })
 {
     escapeConcealment.SetAmount(stacks, false);
@@ -1385,7 +1380,7 @@ foreach (int stacks in new[] { 0, 1, 2, 3 })
         throw new Exception($"Upgraded Escape must not require Concealment; tested {stacks}.");
 }
 escapePowers.Remove(escapeConcealment);
-Console.WriteLine("PASS: Escape costs 1, needs no Concealment and gains 5/7 Block per exhausted card.");
+Console.WriteLine("PASS: Escape resets Moment, draws Dodge, and upgrades from 1 to 0 Energy.");
 foreach (CardModel retained in new[] { ModelDb.Card<DuchessReenactment>().ToMutable(), ModelDb.Card<DuchessParallelTime>().ToMutable() })
 {
     int cost = retained.EnergyCost.Canonical;
@@ -1401,9 +1396,14 @@ collar.UpgradeInternal();
 if (collar.DynamicVars["ShuffleHand"].BaseValue != 2 || collar.DynamicVars["Draw"].BaseValue != 2)
     throw new Exception("Tidy Collar upgrade must shuffle and draw 2 cards.");
 var invisible = ModelDb.Card<DuchessBecomeInvisible>().ToMutable();
-if (invisible.DynamicVars["Concealment"].BaseValue != 3) throw new Exception("Unseen Form must gain 3 Concealment.");
+if (invisible.Type != CardType.Power || invisible.EnergyCost.GetResolved() != 1
+    || invisible.TargetType != TargetType.Self || invisible.Keywords.Contains(CardKeyword.Innate)
+    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 2)
+    throw new Exception("Unseen Form must grant 2 Concealment when playing a Skill at Moment 3.");
 invisible.UpgradeInternal();
-if (invisible.DynamicVars["Concealment"].BaseValue != 4) throw new Exception("Unseen Form upgrade must gain 4 Concealment.");
+if (!invisible.Keywords.Contains(CardKeyword.Innate)
+    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 2)
+    throw new Exception("Unseen Form upgrade must add Innate and still grant 2 Concealment.");
 var newArsenal = ModelDb.Card<DuchessThiefsArsenal>().ToMutable();
 if (!newArsenal.Keywords.Contains(CardKeyword.Exhaust)) throw new Exception("Thief's Arsenal must start with Exhaust.");
 newArsenal.UpgradeInternal();
@@ -1416,7 +1416,7 @@ if (DuchessCardCatalog.All[nameof(DuchessBackToPast)].Rarity != CardRarity.Commo
     || DuchessCardCatalog.All[nameof(DuchessLorettaGreatbow)].Cost != 5
     || DuchessCardCatalog.All[nameof(DuchessSilverFlash)].Effects[1] != new DuchessEffect("ConcealedBonusDamage", 10, 14)
     || DuchessCardCatalog.All[nameof(DuchessCarianRetaliation)].Effects[0] != new DuchessEffect("Block", 6, 9)
-    || DuchessCardCatalog.All[nameof(DuchessGoldenMoment)].Effects[0] != new DuchessEffect("MomentFiveBlock", 5, 7))
+    || DuchessCardCatalog.All[nameof(DuchessGoldenMoment)].Effects[0] != new DuchessEffect("MomentFiveBlock", 4, 6))
     throw new Exception("October Duchess balance values do not match the requested changes.");
 var beatUpgrade = ModelDb.Card<DuchessBeat>().ToMutable();
 if (beatUpgrade.EnergyCost.GetResolved() != 1 || beatUpgrade.DynamicVars["MomentFiveFirstEnergy"].BaseValue != 1)
@@ -1428,9 +1428,9 @@ if (beatUpgrade.EnergyCost.GetResolved() != 0 || beatUpgrade.DynamicVars["Moment
 if (typeof(DuchessBeatPower).GetMethod("OnMomentSix") == null
     || typeof(DuchessBeatPower).GetMethod("OnMomentFive") != null
     || typeof(DuchessBeatPower).GetProperty("TriggeredThisTurn") != null
-    || typeof(DuchessMomentFiveBlockPower).GetMethod("OnMomentThree") == null
+    || typeof(DuchessMomentFiveBlockPower).GetMethod("OnMomentTwo") == null
     || typeof(DuchessMomentFiveRewardPower).IsAssignableFrom(typeof(DuchessMomentFiveBlockPower)))
-    throw new Exception("Beat must reward every arrival at 6; Golden Moment must reward arrival at 3, not 5.");
+    throw new Exception("Beat must reward every arrival at 6; Golden Moment must reward arrival at 2.");
 foreach (var retainCard in new CardModel[] { ModelDb.Card<DuchessMomentAndEternity>().ToMutable(), ModelDb.Card<DuchessEternalForm>().ToMutable() })
 {
     if (retainCard.Keywords.Contains(CardKeyword.Retain)) throw new Exception("Base new card must not Retain.");
@@ -1441,7 +1441,7 @@ var shadow = ModelDb.Card<DuchessShadowSword>().ToMutable();
 if (shadow.EnergyCost.GetResolved() != 1 || shadow.DynamicVars["ConcealedStrength"].BaseValue != 3) throw new Exception("Shadow Sword must cost 1 and grant 3 Strength.");
 shadow.UpgradeInternal();
 if (shadow.EnergyCost.GetResolved() != 0 || shadow.DynamicVars["ConcealedStrength"].BaseValue != 3) throw new Exception("Shadow Sword+ must cost 0 and grant 3 Strength.");
-foreach (string name in new[] { nameof(DuchessRestage), nameof(DuchessReenactment), nameof(DuchessFleetingInstant), nameof(DuchessGoldenBlade), nameof(DuchessSilverFlash), nameof(DuchessSilence) })
+foreach (string name in new[] { nameof(DuchessRestage), nameof(DuchessReenactment), nameof(DuchessFleetingInstant), nameof(DuchessGoldenBlade), nameof(DuchessSilverFlash), nameof(DuchessGreatCaria) })
 {
     var card = (DuchessCard)typeof(ModelDb).GetMethod("Get", flags, null, new[] { typeof(Type) }, null)!
         .Invoke(null, new object[] { typeof(DuchessStrike).Assembly.GetType("NightMustStay.Core.Models.Cards." + name)! })!;
@@ -1492,7 +1492,7 @@ DuchessCardSpec restage = DuchessCardCatalog.All[nameof(DuchessRestage)];
 DuchessCardSpec bearing = DuchessCardCatalog.All[nameof(DuchessElegantBearing)];
 DuchessCardSpec dodge = DuchessCardCatalog.All[nameof(DuchessDodge)];
 if (restage.Cost != 0 || restage.Type != CardType.Attack || restage.Rarity != CardRarity.Uncommon || !restage.UpgradeRetain || restage.TargetSelf
-    || restage.Moment != 6 || restage.RestageDivisor != 3 || restage.Effects.Length != 1
+    || restage.Moment != 6 || restage.RestageDivisor != 2 || restage.Effects.Length != 1
     || restage.Effects[0].Kind != "Damage" || restage.Effects[0].Amount != 4)
     throw new Exception("Restage core specification is wrong.");
 if (bearing.Cost != 0 || bearing.Effects.Length != 1 || bearing.Effects[0].Kind != "DodgeToDraw"
@@ -1501,7 +1501,7 @@ if (bearing.Cost != 0 || bearing.Effects.Length != 1 || bearing.Effects[0].Kind 
 var bladeReveal = DuchessCardCatalog.All[nameof(DuchessBladeRevealMoment)];
 if (bladeReveal.Cost != 1 || bladeReveal.Type != CardType.Attack || bladeReveal.Rarity != CardRarity.Basic
     || bladeReveal.Moment != 1 || bladeReveal.Effects.Length != 2
-    || bladeReveal.Effects[0] != new DuchessEffect("Damage", 7, 7)
+    || bladeReveal.Effects[0] != new DuchessEffect("Damage", 7, 9)
     || bladeReveal.Effects[1] != new DuchessEffect("Draw", 2, 3, "moment"))
     throw new Exception("Blade Reveal Moment specification is wrong.");
 
@@ -1514,13 +1514,13 @@ if (passingCut.Cost != 2 || !passingCut.Reaction
 var blindSpot = DuchessCardCatalog.All[nameof(DuchessBlindSpot)];
 if (blindSpot.Cost != 1 || blindSpot.Moment != -1 || blindSpot.Rarity != CardRarity.Uncommon
     || blindSpot.Effects[0].Kind != "Damage" || blindSpot.Effects[0].Amount != 8 || blindSpot.Effects[0].Upgraded != 11
-    || blindSpot.Effects[1].Kind != "Vulnerable" || blindSpot.Effects[1].Amount != 2 || blindSpot.Effects[1].Upgraded != 3
-    || blindSpot.Effects[1].Condition != "concealed")
+    || blindSpot.Effects[1].Kind != "Vulnerable" || blindSpot.Effects[1].Amount != 1 || blindSpot.Effects[1].Upgraded != 2
+    || blindSpot.Effects[1].Condition != "" || blindSpot.ConcealedCostReduction != 1)
     throw new Exception("Blind Spot specification is wrong.");
 
 var poisedExit = DuchessCardCatalog.All[nameof(DuchessPoisedExit)];
 if (poisedExit.Type != CardType.Skill || poisedExit.Cost != 1 || poisedExit.Moment != 3
-    || poisedExit.Effects[0].Kind != "Block" || poisedExit.Effects[0].Amount != 7
+    || poisedExit.Effects[0].Kind != "Block" || poisedExit.Effects[0].Amount != 7 || poisedExit.Effects[0].Upgraded != 9
     || poisedExit.Effects[1].Kind != "WeakAll" || poisedExit.Effects[1].Amount != 2 || poisedExit.Effects[1].Upgraded != 3)
     throw new Exception("Poised Exit specification is wrong.");
 if (ModelDb.Card<DuchessPoisedExit>().ToMutable().TargetType != TargetType.Self)
@@ -1544,8 +1544,13 @@ if (fallingMagic.Type != CardType.Skill || fallingMagic.Rarity != CardRarity.Rar
     || !fallingMagic.Retain || fallingMagic.Effects.Length != 1
     || fallingMagic.Effects[0] != new DuchessEffect("ShuffleAoeDamage", 12, 16))
     throw new Exception("Falling Magic specification is wrong.");
-if (DuchessCardCatalog.All[nameof(DuchessOpeningMoment)].Cost != 0)
-    throw new Exception("Opening Moment must cost 0 Energy.");
+var opening = ModelDb.Card<DuchessOpeningMoment>().ToMutable();
+if (opening.EnergyCost.GetResolved() != 0 || !opening.Keywords.Contains(CardKeyword.Innate)
+    || opening.TargetType != TargetType.AllEnemies || opening.DynamicVars.Damage.BaseValue != 10)
+    throw new Exception("Opening Moment must start Innate and deal 10 damage to all enemies at Moment 0.");
+NightMustStay.Core.Compatibility.Sts2BranchCompat.UpgradeInternal(opening);
+if (opening.DynamicVars.Damage.BaseValue != 14 || !opening.Keywords.Contains(CardKeyword.Innate))
+    throw new Exception("Opening Moment upgrade must increase damage to 14.");
 
 foreach (var (name, expectedEffect) in new[]
 {
@@ -1585,9 +1590,9 @@ if (swayingStep.Type != CardType.Skill || swayingStep.Cost != 1 || swayingStep.R
     throw new Exception("Swaying Step specification is wrong.");
 var insightFuture = DuchessCardCatalog.All[nameof(DuchessInsightFuture)];
 if (insightFuture.Cost != 1 || insightFuture.Type != CardType.Skill || insightFuture.Rarity != CardRarity.Common
-    || insightFuture.Effects.Length != 2 || insightFuture.Effects[0] != new DuchessEffect("Block", 4, 4)
+    || insightFuture.Effects.Length != 2 || insightFuture.Effects[0] != new DuchessEffect("Block", 4, 7)
     || insightFuture.Effects[1] != new DuchessEffect("ChooseDrawToTop", 1, 1)
-    || !insightFuture.Exhaust || !insightFuture.UpgradeRemoveExhaust
+    || insightFuture.Exhaust || insightFuture.UpgradeRemoveExhaust
     || ModelDb.Card<DuchessInsightFuture>().ToMutable().TargetType != TargetType.Self)
     throw new Exception("Insight Future specification is wrong.");
 
@@ -1595,7 +1600,7 @@ var gapMoonshadow = DuchessCardCatalog.All[nameof(DuchessGapMoonshadow)];
 if (gapMoonshadow.Type != CardType.Attack || gapMoonshadow.Rarity != CardRarity.Uncommon
     || gapMoonshadow.Cost != 1 || gapMoonshadow.Moment != 2 || gapMoonshadow.SecondaryMoment != 4
     || gapMoonshadow.Effects.Length != 3
-    || gapMoonshadow.Effects[0] != new DuchessEffect("Damage", 7, 7)
+    || gapMoonshadow.Effects[0] != new DuchessEffect("Damage", 7, 8)
     || gapMoonshadow.Effects[1] != new DuchessEffect("AoeDamage", 7, 9, "moment2")
     || gapMoonshadow.Effects[2] != new DuchessEffect("ExtraDamage", 14, 18, "moment4"))
     throw new Exception("Gap Moonshadow specification is wrong.");
@@ -1616,6 +1621,7 @@ _ = restageCard.DynamicVars.CalculatedDamage.Calculate(null);
 NightMustStay.Core.Compatibility.Sts2BranchCompat.UpgradeInternal(restageCard);
 if (!restageCard.CanonicalKeywords.Contains(CardKeyword.Retain))
     throw new Exception("Restage upgrade preview must add Retain.");
+DuchessDamagePreviewRegression.Run();
 
 if (DuchessCardCatalog.All.ContainsKey("DuchessDaggerRestage"))
     throw new Exception("The former standalone Dagger Restage card must be removed.");
@@ -1627,8 +1633,8 @@ if (magicDagger.Cost != 0 || magicDagger.Moment != 0
 if (ModelDb.Power<DuchessTemporaryStrengthDownPower>().Type != MegaCrit.Sts2.Core.Entities.Powers.PowerType.Buff)
     throw new Exception("Magic Dagger's temporary Strength must be a positive buff, not immediate Strength loss.");
 var returningCrosscut = DuchessCardCatalog.All[nameof(DuchessReturningCrosscut)];
-if (returningCrosscut.Moment != 2 || returningCrosscut.Effects[0].Amount != 7
-    || returningCrosscut.Effects[1].Kind != "Replay")
+if (returningCrosscut.Moment != 2 || returningCrosscut.Effects[0] != new DuchessEffect("Damage", 9, 12)
+    || returningCrosscut.Effects[1] != new DuchessEffect("MomentExtraHits", 1, 1, "moment"))
     throw new Exception("Returning Crosscut specification is wrong.");
 var waitAMomentCard = ModelDb.Card<DuchessWaitAMoment>().ToMutable();
 var foreseeFutureCard = ModelDb.Card<DuchessForeseeFuture>().ToMutable();
@@ -1687,12 +1693,20 @@ if (feint.Cost != 0 || feint.Type != CardType.Skill || !feint.UpgradeRetain
     || feint.Effects[0].Amount != 1 || feint.Effects[1].Kind != "AdvanceMoment"
     || feint.Effects[1].Amount != 1)
     throw new Exception("Feint specification is wrong.");
-var invitation = DuchessCardCatalog.All[nameof(DuchessInvitation)];
-if (invitation.Cost != 0 || invitation.Type != CardType.Skill || !invitation.Exhaust
-    || !invitation.UpgradeRemoveExhaust || !invitation.TargetSelf
-    || invitation.Effects.Length != 2 || invitation.Effects[0].Kind != "ChooseDrawToTop"
-    || invitation.Effects[1].Kind != "SetMoment" || invitation.Effects[1].Amount != 0)
-    throw new Exception("Invitation specification is wrong.");
+foreach (var (powerCard, key) in new (CardModel, string)[]
+{
+    (ModelDb.Card<DuchessInvitation>().ToMutable(), "MomentZeroSkillDiscount"),
+    (ModelDb.Card<DuchessSilence>().ToMutable(), "MomentEffectConcealment"),
+    (ModelDb.Card<DuchessSoftLanding>().ToMutable(), "MomentMatchingCostDraw"),
+})
+{
+    if (powerCard.Type != CardType.Power || powerCard.TargetType != TargetType.Self
+        || powerCard.EnergyCost.GetResolved() != 1 || powerCard.DynamicVars[key].BaseValue != 1)
+        throw new Exception($"{powerCard.Id} must be a 1-cost, untargeted Power with matching effect.");
+    NightMustStay.Core.Compatibility.Sts2BranchCompat.UpgradeInternal(powerCard);
+    if (powerCard.EnergyCost.GetResolved() != 0 || powerCard.DynamicVars[key].WasJustUpgraded)
+        throw new Exception($"{powerCard.Id} must upgrade its cost only.");
+}
 var threadTheGap = DuchessCardCatalog.All[nameof(DuchessThreadTheGap)];
 if (threadTheGap.Cost != 2 || threadTheGap.Type != CardType.Power
     || threadTheGap.UpgradeCost != 1 || threadTheGap.Effects.Length != 1

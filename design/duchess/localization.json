@@ -1,7 +1,15 @@
 {
   "powers": {
-    "DUCHESS_RADIANT_BLADE_TURNS_POWER.title": ["魔法辉剑","Magic Glintblade","魔術の輝剣"],
-    "DUCHESS_RADIANT_BLADE_TURNS_POWER.description": ["剩余{Amount}回合。\n回合开始时，将1张[gold]辉剑[/gold]加入手牌。","For {Amount} more turns, add 1 [gold]Radiant Blade[/gold] to your hand at the start of your turn.","残り{Amount}ターン。\nターン開始時、[gold]輝剣[/gold]1枚を手札に加える。"],
+    "DUCHESS_RADIANT_BLADE_TURNS_POWER.title": [
+      "魔法辉剑",
+      "Magic Glintblade",
+      "魔術の輝剣"
+    ],
+    "DUCHESS_RADIANT_BLADE_TURNS_POWER.description": [
+      "剩余{Amount}回合。\n回合开始时，将1张[gold]辉剑[/gold]加入手牌。",
+      "For {Amount} more turns, add 1 [gold]Radiant Blade[/gold] to your hand at the start of your turn.",
+      "残り{Amount}ターン。\nターン開始時、[gold]輝剣[/gold]1枚を手札に加える。"
+    ],
     "DUCHESS_CONCEALMENT_POWER.title": [
       "隐匿",
       "Concealment",
@@ -78,9 +86,9 @@
       "黄金の時刻"
     ],
     "DUCHESS_MOMENT_FIVE_BLOCK_POWER.description": [
-      "到达时刻3时，获得{Amount}点格挡。",
-      "When Moment reaches 3, gain {Amount} Block.",
-      "時刻が3に到達したとき、ブロックを{Amount}得る。"
+      "到达[gold]时刻2[/gold]时，获得{Amount}点[gold]格挡[/gold]。",
+      "When you reach [gold]Moment 2[/gold], gain {Amount} [gold]Block[/gold].",
+      "[gold]時刻2[/gold]に到達したとき、[gold]ブロック[/gold]を{Amount}得る。"
     ],
     "DUCHESS_ETERNAL_RESTAGE_POWER.title": [
       "永不落幕的重演",
@@ -248,9 +256,9 @@
       "優雅な剣舞"
     ],
     "DUCHESS_GRACEFUL_SWORD_DANCE_POWER.description": [
-      "连续打出闪避时，对所有敌人造成{Amount}点伤害。",
-      "When you play Dodge consecutively, deal {Amount} damage to ALL enemies.",
-      "回避を連続してプレイしたとき、敵全体に{Amount}ダメージを与える。"
+      "每打出2张[gold]闪避[/gold]，对所有敌人造成{Amount}点伤害。",
+      "For every 2 [gold]Dodge[/gold] cards you play, deal {Amount} damage to ALL enemies.",
+      "[gold]回避[/gold]を2枚プレイするたび、敵全体に{Amount}ダメージを与える。"
     ],
     "DUCHESS_PHANTOM_KILLER_POWER.title": [
       "幻影杀机",
@@ -261,6 +269,46 @@
       "本场战斗中在[gold]隐匿[/gold]状态下[gold]斩杀[/gold]敌人后，下场战斗开始时获得{Amount}点[gold]力量[/gold]。",
       "After triggering [gold]Fatal[/gold] while [gold]Concealed[/gold] this combat, gain {Amount} [gold]Strength[/gold] at the start of the next combat.",
       "この戦闘中に[gold]隠密[/gold]状態で[gold]リーサル[/gold]を発動したなら、次の戦闘開始時に[gold]筋力[/gold]を{Amount}得る。"
+    ],
+    "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.title": [
+      "邀舞",
+      "Invitation",
+      "舞への誘い"
+    ],
+    "DUCHESS_MOMENT_ZERO_SKILL_DISCOUNT_POWER.description": [
+      "在[gold]时刻0[/gold]时，技能牌的耗能减少{Amount}。",
+      "At [gold]Moment 0[/gold], Skills cost {Amount} less Energy.",
+      "[gold]時刻0[/gold]の間、スキルのコストが{Amount}減少する。"
+    ],
+    "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.title": [
+      "噤声",
+      "Silence",
+      "静寂"
+    ],
+    "DUCHESS_MOMENT_EFFECT_CONCEALMENT_POWER.description": [
+      "触发[gold]时刻[/gold]效果时，获得{Amount}层[gold]隐匿[/gold]。",
+      "Whenever a [gold]Moment[/gold] effect triggers, gain {Amount} [gold]Concealment[/gold].",
+      "[gold]時刻[/gold]効果が発動するたび、[gold]隠密[/gold]を{Amount}得る。"
+    ],
+    "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.title": [
+      "化为无形",
+      "Unseen Form",
+      "見えざる姿"
+    ],
+    "DUCHESS_MOMENT_THREE_SKILL_CONCEALMENT_POWER.description": [
+      "在[gold]时刻3[/gold]打出技能牌时，获得{Amount}层[gold]隐匿[/gold]。",
+      "Whenever you play a Skill at [gold]Moment 3[/gold], gain {Amount} [gold]Concealment[/gold].",
+      "[gold]時刻3[/gold]でスキルをプレイするたび、[gold]隠密[/gold]を{Amount}得る。"
+    ],
+    "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.title": [
+      "无声落地",
+      "Soft Landing",
+      "静かな着地"
+    ],
+    "DUCHESS_MOMENT_MATCHING_COST_DRAW_POWER.description": [
+      "打出耗能与当前[gold]时刻[/gold]相同的牌时，抽{Amount}张牌。",
+      "Whenever you play a card whose Energy cost matches your current [gold]Moment[/gold], draw {Amount} card(s).",
+      "現在の[gold]時刻[/gold]と同じコストのカードをプレイするたび、カードを{Amount}枚引く。"
     ]
   },
   "relics": {

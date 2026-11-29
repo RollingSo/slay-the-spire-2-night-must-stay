@@ -1077,5 +1077,109 @@
       244,
       246
     ]
+  },
+  "images/powers/duchess_moment_zero_skill_discount_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      38,
+      18,
+      218,
+      238
+    ]
+  },
+  "powers/duchess_moment_zero_skill_discount_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      38,
+      18,
+      218,
+      238
+    ]
+  },
+  "images/powers/duchess_moment_effect_concealment_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      18,
+      43,
+      238,
+      212
+    ]
+  },
+  "powers/duchess_moment_effect_concealment_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      18,
+      43,
+      238,
+      212
+    ]
+  },
+  "images/powers/duchess_moment_three_skill_concealment_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      31,
+      18,
+      224,
+      238
+    ]
+  },
+  "powers/duchess_moment_three_skill_concealment_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      31,
+      18,
+      224,
+      238
+    ]
+  },
+  "images/powers/duchess_moment_matching_cost_draw_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      41,
+      18,
+      215,
+      238
+    ]
+  },
+  "powers/duchess_moment_matching_cost_draw_power.png": {
+    "size": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bounds": [
+      41,
+      18,
+      215,
+      238
+    ]
   }
 }
