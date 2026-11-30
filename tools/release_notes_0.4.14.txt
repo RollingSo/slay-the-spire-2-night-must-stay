@@ -1,0 +1,71 @@
+[h1]0.4.14｜女爵与复仇者平衡调整[/h1]
+
+[h2]女爵[/h2]
+- 往复横斩：造成 9 点伤害，升级后为 12 点。时刻 2：额外造成 1 次伤害。
+- 开场时刻：获得固有。时刻 0：对所有敌人造成 10 点伤害，升级后为 14 点。
+- 洞察未来：获得 4 点格挡，升级后为 7 点。选择抽牌堆中的 1 张牌，放到抽牌堆顶部。
+- 黄金时刻：到达时刻 2 时，获得 4 点格挡，升级后为 6 点。
+- 邀舞：改为能力牌。时刻 0 时，技能牌的耗能减少 1。耗能为 1，升级后为 0。
+- 噤声：改为能力牌。触发时刻效果时，获得 1 层隐匿。耗能为 1，升级后为 0。
+- 化为无形：改为能力牌。在时刻 3 打出技能牌时，获得 2 层隐匿。升级后获得固有。
+- 无声落地：改为能力牌。打出耗能与当前时刻相同的牌时，抽 1 张牌。耗能为 1，升级后为 0。
+- 先机：造成 8 点伤害，升级后为 9 点。时刻 0：施加 2 层易伤，升级后为 3 层。
+- 亮剑时刻：造成 7 点伤害，升级后为 9 点。时刻 1：抽 2 张牌，升级后抽 3 张。
+- 从容退场：获得 7 点格挡，升级后为 9 点。时刻 3：给予所有敌人 2 层虚弱，升级后为 3 层。
+- 短剑重演：基础伤害为 4 点。时刻 6：本回合每造成过 2 点伤害，此牌造成的伤害增加 1 点。
+- 视线之外：造成 8 点伤害并施加 1 层易伤，升级后为 11 点伤害和 2 层易伤。隐匿时耗能减少 1。
+- 平行时空：耗能改为 0。
+- 逃脱：使时刻变为 0，从抽牌堆中抽取 1 张闪避。耗能为 1，升级后为 0。
+- 优雅剑舞：每打出 2 张闪避，对所有敌人造成 7 点伤害，升级后为 10 点。
+- 隙间月影：造成 7 点伤害，升级后为 8 点。时刻 2：对所有敌人额外造成 7 点伤害，升级后为 9 点。时刻 4：额外造成 14 点伤害，升级后为 18 点。
+- 卡利亚大剑：对所有敌人造成 7 点伤害，共 2 次，升级后为 3 次。
+- 卡利亚贯刺：造成 11 点伤害，升级后为 13 点。抽到这张牌时，使其在下次打出前伤害增加 8 点，升级后增加 9 点。
+- 伟哉卡利亚：对所有敌人造成 9 点伤害，升级后为 12 点。每次洗入抽牌堆时，伤害翻倍。打出后重置此加成。
+
+[h2]复仇者[/h2]
+- 黄金律法：每回合首次打出虚无牌时，获得 1 点能量。
+- 掘墓：共鸣，然后回收 1 张牌。升级后移除消耗。
+- 破阵重锤：改为攻击牌。给予目标 2 层易伤。如果弗雷德利克在场，使其对该敌人造成 22 点伤害，升级后为 33 点。
+- 巨骸震怒：改为技能牌。呼唤塞巴斯蒂安，然后共鸣 2 次，升级后为 3 次。
+- 回魂：稀有度改为罕见。
+- 冰雷枪：稀有度改为普通。
+- 燃命：对一个自己的召唤物造成 12 点伤害。获得 8 点格挡和 2 点能量，升级后获得 9 点格挡和 3 点能量。
+- 蓄魂爪：耗能改为 0。造成 5 点伤害，升级后为 6 点。蓄力完成后，额外给予 2 层冻伤，升级后为 3 层。
+- 古龙雷枪：耗能改为 2，获得消耗。造成 9 点伤害并给予 2 层易伤，升级后为 10 点伤害和 3 层易伤。这张牌被回收后自动打出。
+- 古兰格的兽爪：对所有敌人造成 13 点伤害，升级后为 17 点。蓄力完成后的额外伤害为 10 点，升级后为 15 点。
+
+[h1]0.4.14 | Duchess and Revenant Balance Changes[/h1]
+
+[h2]Duchess[/h2]
+- Returning Crosscut: Deal 9 damage (12 when upgraded). Moment 2: Hit 1 more time.
+- Opening Moment: Now has Innate. Moment 0: Deal 10 damage to ALL enemies (14 when upgraded).
+- Insight into the Future: Gain 4 Block (7 when upgraded). Choose 1 card in your draw pile and put it on top of your draw pile.
+- Golden Moment: When you reach Moment 2, gain 4 Block (6 when upgraded).
+- Invitation: Now a Power. At Moment 0, Skills cost 1 less Energy. Costs 1 Energy (0 when upgraded).
+- Silence: Now a Power. Whenever a Moment effect triggers, gain 1 Concealment. Costs 1 Energy (0 when upgraded).
+- Unseen Form: Now a Power. Whenever you play a Skill at Moment 3, gain 2 Concealment. The upgrade adds Innate.
+- Soft Landing: Now a Power. Whenever you play a card whose Energy cost matches your current Moment, draw 1 card. Costs 1 Energy (0 when upgraded).
+- Initiative: Deal 8 damage (9 when upgraded). Moment 0: Apply 2 Vulnerable (3 when upgraded).
+- Blade Reveal Moment: Deal 7 damage (9 when upgraded). Moment 1: Draw 2 cards (3 when upgraded).
+- Poised Exit: Gain 7 Block (9 when upgraded). Moment 3: Apply 2 Weak to ALL enemies (3 when upgraded).
+- Dagger Restage: Deals 4 base damage. Moment 6: For every 2 damage you have dealt this turn, this card deals 1 more damage.
+- Blind Spot: Deal 8 damage and apply 1 Vulnerable (11 damage and 2 Vulnerable when upgraded). Costs 1 less Energy while Concealed.
+- Parallel Time: Now costs 0 Energy.
+- Escape: Set Moment to 0. Draw 1 Dodge from your draw pile. Costs 1 Energy (0 when upgraded).
+- Graceful Sword Dance: For every 2 Dodge cards you play, deal 7 damage to ALL enemies (10 when upgraded).
+- Transient Moonlight: Deal 7 damage (8 when upgraded). Moment 2: Deal 7 additional damage to ALL enemies (9 when upgraded). Moment 4: Deal 14 additional damage (18 when upgraded).
+- Carian Greatsword: Deal 7 damage to ALL enemies 2 times (3 times when upgraded).
+- Carian Piercer: Deal 11 damage (13 when upgraded). When drawn, this card deals 8 more damage until it is next played (9 more when upgraded).
+- Carian Grandeur: Deal 9 damage to ALL enemies (12 when upgraded). Each time this card is shuffled into your draw pile, double its damage. Reset this bonus after playing it.
+
+[h2]Revenant[/h2]
+- Golden Order: The first time you play an Ethereal card each turn, gain 1 Energy.
+- Grave Rob: Trigger Resonance, then Recover 1 card. The upgrade removes Exhaust.
+- Formation Breaker Hammer: Now an Attack. Apply 2 Vulnerable. If Frederick is in play, he deals 22 damage to that enemy (33 when upgraded).
+- Giant Skeleton Wrath: Now a Skill. Call Sebastian, then trigger Resonance 2 times (3 times when upgraded).
+- Soul Return: Now Uncommon.
+- Frozen Lightning Spear: Now Common.
+- Burn Life: Deal 12 damage to one of your summons. Gain 8 Block and 2 Energy (9 Block and 3 Energy when upgraded).
+- Soul-Charging Claw: Now costs 0 Energy. Deal 5 damage (6 when upgraded). When charged, also apply 2 Freeze (3 when upgraded).
+- Ancient Dragons' Lightning Spear: Now costs 2 Energy and has Exhaust. Deal 9 damage and apply 2 Vulnerable (10 damage and 3 Vulnerable when upgraded). Play this card automatically when it is Recovered.
+- Gurranq's Beast Claw: Deal 13 damage to ALL enemies (17 when upgraded). Charging adds 10 damage (15 when upgraded).
