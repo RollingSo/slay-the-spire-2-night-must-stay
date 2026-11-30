@@ -431,7 +431,8 @@ if (args.Contains("--revenant-longing-balance-only"))
     revival.UpgradeInternal();
     if (revival.EnergyCost.GetResolved() != 2) throw new Exception("Resurgence+ must cost 2.");
     var dead = ModelDb.Card<ReanimateDead>().ToMutable();
-    if (dead.EnergyCost.Canonical != 2 || dead.Rarity != CardRarity.Common) throw new Exception("Reanimate Dead metadata mismatch.");
+    if (dead.EnergyCost.Canonical != 2 || dead.Rarity != CardRarity.Uncommon) throw new Exception("Reanimate Dead metadata mismatch.");
+    if (ModelDb.Card<NecroDrive>().Rarity != CardRarity.Common) throw new Exception("Necro Drive must be Common.");
     var rock = ModelDb.Card<GurranqsRock>().ToMutable(); rock.UpgradeInternal();
     if (rock.DynamicVars.Damage.BaseValue != 8 || rock.DynamicVars.Damage.WasJustUpgraded) throw new Exception("Rock upgrade must not change damage.");
     var soulReturn = ModelDb.Card<SoulReturn>().ToMutable();
@@ -781,8 +782,8 @@ Console.WriteLine("PASS: Wraith Jar damage/target, distinct captured IDs, native
 var necroHp = typeof(RevenantSummonManager).GetMethod("CalculateNecroMaxHp", flags)!;
 foreach (bool elite in new[] { false, true })
 {
-    if ((int)necroHp.Invoke(null, new object[] { elite })! != (elite ? 40 : 20))
-        throw new Exception("Necro HP must be fixed at 20/40, independent of source monster HP.");
+    if ((int)necroHp.Invoke(null, new object[] { elite })! != (elite ? 30 : 15))
+        throw new Exception("Necro HP must be fixed at 15/30, independent of source monster HP.");
     foreach (var action in new[] { RevenantFamilyAction.First, RevenantFamilyAction.Second })
     {
         var necro = new RevenantNecro
@@ -1398,12 +1399,12 @@ if (collar.DynamicVars["ShuffleHand"].BaseValue != 2 || collar.DynamicVars["Draw
 var invisible = ModelDb.Card<DuchessBecomeInvisible>().ToMutable();
 if (invisible.Type != CardType.Power || invisible.EnergyCost.GetResolved() != 1
     || invisible.TargetType != TargetType.Self || invisible.Keywords.Contains(CardKeyword.Innate)
-    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 2)
-    throw new Exception("Unseen Form must grant 2 Concealment when playing a Skill at Moment 3.");
+    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 1)
+    throw new Exception("Unseen Form must grant 1 Concealment when playing a Skill at Moment 3.");
 invisible.UpgradeInternal();
 if (!invisible.Keywords.Contains(CardKeyword.Innate)
-    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 2)
-    throw new Exception("Unseen Form upgrade must add Innate and still grant 2 Concealment.");
+    || invisible.DynamicVars["MomentThreeSkillConcealment"].BaseValue != 1)
+    throw new Exception("Unseen Form upgrade must add Innate and still grant 1 Concealment.");
 var newArsenal = ModelDb.Card<DuchessThiefsArsenal>().ToMutable();
 if (!newArsenal.Keywords.Contains(CardKeyword.Exhaust)) throw new Exception("Thief's Arsenal must start with Exhaust.");
 newArsenal.UpgradeInternal();
@@ -1693,20 +1694,23 @@ if (feint.Cost != 0 || feint.Type != CardType.Skill || !feint.UpgradeRetain
     || feint.Effects[0].Amount != 1 || feint.Effects[1].Kind != "AdvanceMoment"
     || feint.Effects[1].Amount != 1)
     throw new Exception("Feint specification is wrong.");
-foreach (var (powerCard, key) in new (CardModel, string)[]
+foreach (var (powerCard, key, baseCost) in new (CardModel, string, int)[]
 {
-    (ModelDb.Card<DuchessInvitation>().ToMutable(), "MomentZeroSkillDiscount"),
-    (ModelDb.Card<DuchessSilence>().ToMutable(), "MomentEffectConcealment"),
-    (ModelDb.Card<DuchessSoftLanding>().ToMutable(), "MomentMatchingCostDraw"),
+    (ModelDb.Card<DuchessInvitation>().ToMutable(), "MomentZeroSkillDiscount", 1),
+    (ModelDb.Card<DuchessSilence>().ToMutable(), "MomentEffectConcealment", 1),
+    (ModelDb.Card<DuchessSoftLanding>().ToMutable(), "MomentMatchingCostDraw", 2),
 })
 {
     if (powerCard.Type != CardType.Power || powerCard.TargetType != TargetType.Self
-        || powerCard.EnergyCost.GetResolved() != 1 || powerCard.DynamicVars[key].BaseValue != 1)
-        throw new Exception($"{powerCard.Id} must be a 1-cost, untargeted Power with matching effect.");
+        || powerCard.EnergyCost.GetResolved() != baseCost || powerCard.DynamicVars[key].BaseValue != 1)
+        throw new Exception($"{powerCard.Id} must be a {baseCost}-cost, untargeted Power with matching effect.");
     NightMustStay.Core.Compatibility.Sts2BranchCompat.UpgradeInternal(powerCard);
-    if (powerCard.EnergyCost.GetResolved() != 0 || powerCard.DynamicVars[key].WasJustUpgraded)
+    if (powerCard.EnergyCost.GetResolved() != baseCost - 1 || powerCard.DynamicVars[key].WasJustUpgraded)
         throw new Exception($"{powerCard.Id} must upgrade its cost only.");
 }
+if (ModelDb.Card<DuchessSoftLanding>().Rarity != CardRarity.Rare
+    || ModelDb.Card<DuchessGracefulSwordDance>().Rarity != CardRarity.Uncommon)
+    throw new Exception("Soft Landing must be Rare and Graceful Sword Dance must be Uncommon.");
 var threadTheGap = DuchessCardCatalog.All[nameof(DuchessThreadTheGap)];
 if (threadTheGap.Cost != 2 || threadTheGap.Type != CardType.Power
     || threadTheGap.UpgradeCost != 1 || threadTheGap.Effects.Length != 1

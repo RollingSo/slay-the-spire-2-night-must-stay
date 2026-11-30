@@ -31,7 +31,7 @@ internal static class SpiritFormStackRegression
                 power.AfterPlayerTurnStartLate(null!, TrackingArrowRegression.MakePlayer()).GetAwaiter().GetResult();
                 if (Events.Count != 0) throw new Exception("Triggered on teammate turn");
                 power.AfterPlayerTurnStartLate(null!, player).GetAwaiter().GetResult();
-                if (!Events.SequenceEqual(Enumerable.Range(0, stacks).SelectMany(_ => new[] { "hp6", "resonate" })))
+                if (!Events.SequenceEqual(Enumerable.Range(0, stacks).SelectMany(_ => new[] { "hp4", "resonate" })))
                     throw new Exception("Each stack must increase HP then resonate once");
             }
             Console.WriteLine("PASS: Spirit Form 1/2/3 stacks and teammate turn isolation (summon effects stubbed).");

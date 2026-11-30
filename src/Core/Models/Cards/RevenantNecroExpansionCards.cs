@@ -137,7 +137,7 @@ public sealed class NecroDrive : CardModel
 {
     public override string PortraitPath => "res://revenant_assets/cards/necro_drive.png";
 
-    public NecroDrive() : base(3, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
+    public NecroDrive() : base(3, CardType.Skill, CardRarity.Common, TargetType.Self) { }
 
     protected override Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) =>
         RevenantSummonManager.For(Owner).ReviveRandomNecro(context);

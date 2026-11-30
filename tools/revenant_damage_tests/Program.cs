@@ -208,10 +208,10 @@ static void VerifyFamilyCallStats()
 static void VerifySpiritFormStats()
 {
     var power = new SpiritFormPower();
-    if (SpiritFormPower.FamilyHpGain != 6)
-        throw new InvalidOperationException("Spirit Form should grant 6 Family HP.");
-    if (power.StackType.ToString() != "Single")
-        throw new InvalidOperationException("Spirit Form should trigger once per turn rather than once per stack.");
+    if (SpiritFormPower.FamilyHpGain != 4)
+        throw new InvalidOperationException("Spirit Form should grant 4 summon HP per stack.");
+    if (power.StackType.ToString() != "Counter")
+        throw new InvalidOperationException("Spirit Form should accumulate stacks.");
 
     MethodInfo trigger = typeof(SpiritFormPower).GetMethod(nameof(SpiritFormPower.AfterPlayerTurnStartLate))!;
     Type stateMachine = trigger.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType

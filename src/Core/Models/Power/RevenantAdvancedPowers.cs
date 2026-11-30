@@ -58,7 +58,7 @@ public sealed class SoulguardPower : PowerModel
 
 public sealed class SpiritFormPower : PowerModel
 {
-    public const int FamilyHpGain = 6;
+    public const int FamilyHpGain = 4;
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 

@@ -290,7 +290,7 @@ public sealed class ReanimateDead : CardModel
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Exhaust };
     public override string PortraitPath => "res://revenant_assets/cards/reanimate_dead.png";
-    public ReanimateDead() : base(2, CardType.Skill, CardRarity.Common, TargetType.Self) { }
+    public ReanimateDead() : base(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self) { }
     protected override Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) =>
         RevenantSummonManager.For(Owner).SummonRandomNecro(context);
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);

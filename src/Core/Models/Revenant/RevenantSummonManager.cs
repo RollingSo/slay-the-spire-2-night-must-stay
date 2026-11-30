@@ -82,8 +82,8 @@ public sealed class RevenantSummonManager
 {
     public const int FamilyInitialHp = 6;
     public const int ExistingFamilyCallMaxHpBonus = 6;
-    public const int NecroBaseHp = 20;
-    public const int EliteNecroHp = 40;
+    public const int NecroBaseHp = 15;
+    public const int EliteNecroHp = NecroBaseHp * 2;
     private const float NecroVisualScale = 1f / 3f;
     private const float NecroOffsetRightOfFamily = 220f;
     private const float FamilyGrowthReferenceHp = 150f;

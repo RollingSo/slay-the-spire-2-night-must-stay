@@ -672,9 +672,9 @@
     "无声落地",
     "Soft Landing",
     "静かな着地",
-    1,
+    2,
     "Power",
-    "Uncommon",
+    "Rare",
     [
       [
         "MomentMatchingCostDraw",
@@ -683,7 +683,7 @@
       ]
     ],
     {
-      "upgradeCost": 0
+      "upgradeCost": 1
     }
   ],
   [
@@ -1595,8 +1595,8 @@
     [
       [
         "MomentThreeSkillConcealment",
-        2,
-        2
+        1,
+        1
       ]
     ],
     {
@@ -1790,7 +1790,7 @@
     [["MomentDamage", 0, 0]], {"upgradeRetain": true}
   ],
   [
-    "GracefulSwordDance", "优雅剑舞", "Graceful Sword Dance", "優雅な剣舞", 1, "Power", "Rare",
+    "GracefulSwordDance", "优雅剑舞", "Graceful Sword Dance", "優雅な剣舞", 1, "Power", "Uncommon",
     [["DodgePlayAoe", 7, 10]], {}
   ],
   [
