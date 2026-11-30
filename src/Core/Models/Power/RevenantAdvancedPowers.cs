@@ -168,22 +168,19 @@ public sealed class GoldenOrderPower : PowerModel
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
 
-    public override bool TryModifyEnergyCostInCombatLate(
-        CardModel card,
-        decimal unmodifiedCost,
-        out decimal modifiedCost)
+    public override async Task AfterCardPlayed(PlayerChoiceContext context, CardPlay play)
     {
-        if (card.Owner != Owner.Player || !card.Keywords.Contains(CardKeyword.Ethereal)
-            || CombatManager.Instance.History.CardPlaysStarted.Any(entry =>
-                entry.Actor == Owner && entry.HappenedThisTurn(CombatState)
-                && entry.CardPlay.Card.Keywords.Contains(CardKeyword.Ethereal)))
-        {
-            modifiedCost = unmodifiedCost;
-            return false;
-        }
+        if (play.Card.Owner != Owner.Player || !play.Card.Keywords.Contains(CardKeyword.Ethereal))
+            return;
 
-        modifiedCost = 0m;
-        return true;
+        var firstEthereal = CombatManager.Instance.History.CardPlaysStarted.FirstOrDefault(entry =>
+            entry.Actor == Owner && entry.HappenedThisTurn(CombatState)
+            && entry.CardPlay.Card.Keywords.Contains(CardKeyword.Ethereal));
+        if (firstEthereal?.CardPlay != play)
+            return;
+
+        Flash();
+        await PlayerCmd.GainEnergy(Amount, Owner.Player);
     }
 }
 

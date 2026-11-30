@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using NightMustStay.Core.Models.Cards;
+using NightMustStay.Core.Models.Power;
 using NightMustStay.Core.Models.Revenant;
 
 internal static class RevenantCardBalanceRegression
@@ -63,7 +64,65 @@ internal static class RevenantCardBalanceRegression
         }
 
         VerifyTargetsAndRecover();
+        VerifyGoldenOrder();
         Console.WriteLine("PASS: Revenant card upgrades, Burn Life summon targeting, and Ancient Dragons' Lightning Spear recovery autoplay.");
+    }
+
+    private static int _goldenOrderEnergy;
+
+    private static void VerifyGoldenOrder()
+    {
+        var harmony = new HarmonyLib.Harmony("night-must-stay.tests.golden-order");
+        harmony.Patch(AccessTools.Method(typeof(PlayerCmd), nameof(PlayerCmd.GainEnergy)),
+            prefix: new HarmonyMethod(typeof(RevenantCardBalanceRegression), nameof(CaptureGoldenOrderEnergy)));
+        var combat = new CombatState();
+        var history = CombatManager.Instance.History;
+        try
+        {
+            var player = TrackingArrowRegression.MakePlayer();
+            var ally = TrackingArrowRegression.MakePlayer();
+            var owner = new Creature(player, 70, 70) { CombatState = combat };
+            var teammate = new Creature(ally, 70, 70) { CombatState = combat };
+            AccessTools.Field(typeof(Player), "<Creature>k__BackingField").SetValue(player, owner);
+            AccessTools.Field(typeof(Player), "<Creature>k__BackingField").SetValue(ally, teammate);
+            var power = ModelDb.Power<GoldenOrderPower>().ToMutable();
+            AccessTools.PropertySetter(typeof(PowerModel), nameof(PowerModel.Owner)).Invoke(power, [owner]);
+            power.SetAmount(1, false);
+            var ethereal = ModelDb.Card<ThreefoldHalo>().ToMutable();
+            var allyEthereal = ModelDb.Card<ThreefoldHalo>().ToMutable();
+            var ordinary = ModelDb.Card<GoldenOrder>().ToMutable();
+            ethereal.Owner = ordinary.Owner = player;
+            allyEthereal.Owner = ally;
+            _goldenOrderEnergy = 0;
+            history.Clear();
+            Play(ordinary, 0);
+            Play(allyEthereal, 0);
+            Play(ethereal, 1);
+            Play(ethereal, 1);
+            combat.RoundNumber++;
+            Play(ethereal, 2);
+
+            void Play(CardModel card, int expectedEnergy)
+            {
+                var play = TrackingArrowRegression.MakePlay(card, card.Owner);
+                history.CardPlayStarted(combat, play);
+                power.AfterCardPlayed(null!, play).GetAwaiter().GetResult();
+                if (_goldenOrderEnergy != expectedEnergy)
+                    throw new Exception("Golden Order must grant energy on the owner's first Ethereal play each turn.");
+            }
+        }
+        finally
+        {
+            history.Clear();
+            harmony.UnpatchAll(harmony.Id);
+        }
+    }
+
+    private static bool CaptureGoldenOrderEnergy(decimal amount, ref Task __result)
+    {
+        _goldenOrderEnergy += (int)amount;
+        __result = Task.CompletedTask;
+        return false;
     }
 
     private static void VerifyTargetsAndRecover()

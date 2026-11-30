@@ -779,11 +779,13 @@ public sealed class BeastClawMark : CardModel
 
 public sealed class GoldenOrder : CardModel
 {
+    protected override IEnumerable<DynamicVar> CanonicalVars => new[] { new EnergyVar(1) };
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         new[] { HoverTipFactory.FromKeyword(CardKeyword.Ethereal) };
     public override string PortraitPath => "res://revenant_assets/cards/golden_order.png";
     public GoldenOrder() : base(1, CardType.Power, CardRarity.Rare, TargetType.Self) { }
-    protected override Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) => PowerCmd.Apply<GoldenOrderPower>(context, Owner.Creature, 1m, Owner.Creature, this);
+    protected override Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) =>
+        PowerCmd.Apply<GoldenOrderPower>(context, Owner.Creature, DynamicVars.Energy.BaseValue, Owner.Creature, this);
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
