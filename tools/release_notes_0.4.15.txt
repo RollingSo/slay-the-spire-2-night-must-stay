@@ -1,0 +1,31 @@
+[h1]0.4.15｜女爵与复仇者平衡调整[/h1]
+
+[h2]女爵[/h2]
+- 无声落地：耗能由 1 提高到 2，升级后的耗能由 0 提高到 1。稀有度由罕见改为稀有。
+- 化为无形：在时刻 3 打出技能牌时，获得的隐匿由 2 层降为 1 层。
+- 优雅剑舞：稀有度由稀有改为罕见。
+
+[h2]复仇者[/h2]
+- 通灵形态：每层效果在回合开始时为召唤物提升的最大生命和当前生命均由 6 点降为 4 点。
+- 普通死灵的最大生命由 20 降为 15，精英死灵由 40 降为 30。
+- 死灵驱使：稀有度由罕见改为普通。
+- 死者苏生：稀有度由普通改为罕见。
+
+[h2]本地化[/h2]
+- 补齐五名渡夜者的海玻璃遗物名称，并统一四种语言中的命名。
+
+[h1]0.4.15 | Duchess and Revenant Balance Changes[/h1]
+
+[h2]Duchess[/h2]
+- Soft Landing: Energy cost increased from 1 to 2, or from 0 to 1 when upgraded. Rarity changed from Uncommon to Rare.
+- Unseen Form: Playing a Skill at Moment 3 now grants 1 Concealment, down from 2.
+- Graceful Sword Dance: Rarity changed from Rare to Uncommon.
+
+[h2]Revenant[/h2]
+- Spirit Form: At the start of your turn, each stack now increases your summons' Max HP and current HP by 4, down from 6.
+- Regular Necros now have 15 Max HP, down from 20. Elite Necros now have 30 Max HP, down from 40.
+- Necro Drive: Rarity changed from Uncommon to Common.
+- Reanimate Dead: Rarity changed from Common to Uncommon.
+
+[h2]Localization[/h2]
+- Completed and standardized the Sea Glass relic names for all five Nightfarers across all four languages.
