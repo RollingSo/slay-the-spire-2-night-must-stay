@@ -12,7 +12,6 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
-using NightMustStay.Core.Models.Cards;
 
 namespace NightMustStay.Core.Models.Power;
 
@@ -34,89 +33,6 @@ public sealed class FreezePower : PowerModel
             await PowerCmd.Remove(this);
         else
             await PowerCmd.ModifyAmount(context, this, -1m, Applier, null);
-    }
-}
-
-public sealed class HaloReturnPower : PowerModel
-{
-    private sealed class Data
-    {
-        public readonly List<CardModel> Cards = new();
-    }
-
-    public override PowerType Type => PowerType.Buff;
-
-    public override PowerStackType StackType => PowerStackType.Single;
-
-    // This is an implementation detail used only to remember which card must
-    // return next turn.  Keeping it out of the power bar also prevents the UI
-    // from looking up a player-facing icon/localization entry that does not
-    // belong there.
-    protected override bool IsVisibleInternal => false;
-
-    protected override object InitInternalData() => new Data();
-
-    public static async Task Schedule(PlayerChoiceContext context, CardModel card)
-    {
-        Creature owner = card.Owner.Creature;
-        HaloReturnPower power = owner.GetPower<HaloReturnPower>();
-        if (power == null)
-        {
-            power = await PowerCmd.Apply<HaloReturnPower>(
-                context,
-                owner,
-                1m,
-                owner,
-                card);
-        }
-        power?.Remember(card);
-    }
-
-    public override Task AfterApplied(Creature applier, CardModel cardSource)
-    {
-        Remember(cardSource);
-        return Task.CompletedTask;
-    }
-
-    private void Remember(CardModel card)
-    {
-        if (card != null && !GetInternalData<Data>().Cards.Contains(card))
-            GetInternalData<Data>().Cards.Add(card);
-    }
-
-    internal static bool IsRecoverablePile(PileType pileType) =>
-        pileType == PileType.Discard;
-
-    public override async Task AfterSideTurnStart(
-        CombatSide side,
-        IReadOnlyList<Creature> creatures,
-        ICombatState combatState)
-    {
-        if (side != Owner.Side || !creatures.Contains(Owner))
-            return;
-
-        foreach (CardModel card in GetInternalData<Data>().Cards.ToArray())
-        {
-            // Recover is specifically a discard-pile-to-hand operation. If the
-            // card was already recovered, shuffled, or exhausted (Ethereal),
-            // the delayed effect must not pull it out of that pile or grant its
-            // accompanying growth.
-            if (card?.Pile != null && IsRecoverablePile(card.Pile.Type))
-            {
-                if (card is Halo halo)
-                    halo.IncreaseDamageForCurrentCombat();
-                else if (card is ThreefoldHalo threefoldHalo)
-                    threefoldHalo.ReduceCostForCurrentCombat();
-                else if (card is RadagonHalo radagonHalo)
-                    radagonHalo.DoubleDamageForCurrentCombat();
-
-                await CardPileCmd.Add(card, PileType.Hand);
-                if (card.Pile?.Type == PileType.Hand)
-                    NightMustStay.Core.Nodes.Vfx.RevenantAttackEffects.PlayHaloReturn(card);
-            }
-        }
-
-        await PowerCmd.Remove(this);
     }
 }
 

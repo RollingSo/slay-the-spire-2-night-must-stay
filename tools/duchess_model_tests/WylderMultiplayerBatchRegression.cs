@@ -96,8 +96,8 @@ internal static class WylderMultiplayerBatchRegression
     lifePower.AfterPlayerTurnStartLate(null!,ally1).GetAwaiter().GetResult();Check(Generated.Count==0,"Life ignores teammate turn");
     Check(lifePower.ModifyHandDraw(owner,5)==3,"Life reduces draw on each turn");
     lifePower.AfterPlayerTurnStartLate(null!,owner).GetAwaiter().GetResult();
-    Check(Generated.Count==4&&Generated.All(c=>c is WylderDesperationCard&&c.Owner==owner)&&Generated.Count(c=>c.IsUpgraded)==2,
-        $"Turn {turn + 1}: expected two basic and two upgraded Desperation cards. Generated: {string.Join(", ", Generated.Select(c => $"{c.Id} (upgraded={c.IsUpgraded})"))}");
+    Check(Generated.Count==2&&Generated.All(c=>c is WylderDesperationCard&&c.Owner==owner)&&Generated.Count(c=>c.IsUpgraded)==1,
+        $"Turn {turn + 1}: expected one basic and one upgraded Desperation card. Generated: {string.Join(", ", Generated.Select(c => $"{c.Id} (upgraded={c.IsUpgraded})"))}");
    }
    CheckLifeFromDeathProbabilities(h, lifePower, owner);
    Console.WriteLine("PASS: Life from Death recurring generation and draw penalty, mixed upgrades and owner isolation.");
@@ -114,7 +114,7 @@ internal static class WylderMultiplayerBatchRegression
      harmony.Patch(AccessTools.Method(typeof(Rng), nameof(Rng.NextInt), new[] { typeof(int) }),
          prefix: new HarmonyMethod(typeof(WylderMultiplayerBatchRegression), nameof(NextLifeFromDeathRoll)));
      Generated.Clear();
-     for (int roll = 0; roll < totalRolls; roll += 4)
+     for (int roll = 0; roll < totalRolls; roll += power.Copies)
          power.AfterPlayerTurnStartLate(null!, owner).GetAwaiter().GetResult();
      Check(_nextLifeFromDeathRoll == totalRolls && Generated.Count == totalRolls, "One roll per generated card");
      foreach (var card in pool)

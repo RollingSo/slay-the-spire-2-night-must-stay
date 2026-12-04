@@ -39,8 +39,6 @@ public sealed class WylderLastResort : WylderCard
         var card = (await CardSelectCmd.FromHand(c, Owner, new CardSelectorPrefs(new MegaCrit.Sts2.Core.Localization.LocString("cards", "WYLDER_LAST_RESORT_SELECT.title"), 1), null, this)).FirstOrDefault();
         if (card == null) return;
         WylderGrantedDesperation.Grant(card);
-        card.EnergyCost.AddThisCombat(1);
-        card.InvokeEnergyCostChanged();
     }
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }

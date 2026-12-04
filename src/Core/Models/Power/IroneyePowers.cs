@@ -744,6 +744,12 @@ namespace NightMustStay.Core.Models.Power
                     cardSource);
             }
 
+            foreach (var player in CombatState.Players)
+            {
+                if (player.Creature.IsAlive && player.Creature.GetPower<HuntPower>() is { } hunt)
+                    await hunt.AfterMarkTriggered(choiceContext);
+            }
+
             ProtectiveScaleArmor scaleArmor =
                 dealer.Player?.GetRelic<ProtectiveScaleArmor>();
             if (scaleArmor != null)

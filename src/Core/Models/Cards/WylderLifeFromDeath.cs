@@ -32,7 +32,7 @@ public sealed class WylderLifeFromDeath : WylderAbilityCard<WylderLifeFromDeathP
 
 public sealed class WylderLifeFromDeathPower : WylderAbilityPower
 {
-    private const int CardsPerCopy = 2;
+    private const int CardsPerCopy = 1;
     private const int RareCardPercent = 3;
 
     public override LocString Description

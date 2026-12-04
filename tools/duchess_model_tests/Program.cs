@@ -592,6 +592,11 @@ if (args.Contains("--tracking-arrow-only"))
     TrackingArrowRegression.Run();
     return 0;
 }
+if (args.Contains("--hunt-only"))
+{
+    HuntRegression.Run();
+    return 0;
+}
 if (args.Contains("--glossary-only"))
 {
     foreach (var type in typeof(CardModel).Assembly.GetTypes().Where(type => !type.IsAbstract && typeof(AbstractModel).IsAssignableFrom(type)))

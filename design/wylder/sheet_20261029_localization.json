@@ -140,9 +140,9 @@
     ],
     "WYLDER_LIFE_FROM_DEATH": [
       "向死而生",
-      "回合开始时，少抽1张牌，并将2张随机{IfUpgraded:show:升级过的|}[gold]绝境[/gold]牌加入手牌。",
+      "回合开始时，少抽1张牌，并将1张随机{IfUpgraded:show:升级过的|}[gold]绝境[/gold]牌加入手牌。",
       "Life from Death",
-      "At the start of each turn, draw 1 fewer card and add 2 random {IfUpgraded:show:upgraded |}[gold]Desperation[/gold] cards to your hand."
+      "At the start of each turn, draw 1 fewer card and add 1 random {IfUpgraded:show:upgraded |}[gold]Desperation[/gold] card to your hand."
     ],
     "WYLDER_GRAPPLE_SHOT": [
       "钩爪射击",
@@ -296,9 +296,9 @@
     ],
     "WYLDER_LAST_RESORT": [
       "最终手段",
-      "为1张手牌添加[gold]绝境[/gold]。\n其耗能增加1。",
+      "为1张手牌添加[gold]绝境[/gold]。",
       "Last Resort",
-      "Give 1 card in your hand [gold]Desperation[/gold].\nIncrease its Energy cost by 1."
+      "Give 1 card in your hand [gold]Desperation[/gold]."
     ],
     "WYLDER_SHRIEK_OF_MILOS": [
       "灭洛斯的嚎叫",
@@ -396,7 +396,7 @@
       "向死而生",
       "回合开始时，少抽{Amount}张牌，并将{GeneratedCards}张随机[gold]绝境[/gold]牌加入[gold]手牌[/gold]。",
       "Life from Death",
-      "At the start of each turn, draw {Amount} fewer cards and add {GeneratedCards} random [gold]Desperation[/gold] cards to your [gold]hand[/gold]."
+      "At the start of each turn, draw {Amount} fewer {Amount:plural:card|cards} and add {GeneratedCards} random [gold]Desperation[/gold] {GeneratedCards:plural:card|cards} to your [gold]hand[/gold]."
     ],
     "WYLDER_MULTIPLAYER_POWER": [
       "追踪者",

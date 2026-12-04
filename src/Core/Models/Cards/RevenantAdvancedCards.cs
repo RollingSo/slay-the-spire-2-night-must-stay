@@ -214,20 +214,18 @@ public sealed class PreciseLightningStrike : CardModel
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 
-public sealed class ThreefoldHalo : CardModel
+public sealed class ThreefoldHalo : RevenantHaloCard
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[] { new DamageVar(8m, ValueProp.Move) };
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
     public override string PortraitPath => "res://revenant_assets/cards/threefold_halo.png";
-    public ThreefoldHalo() : base(2, CardType.Attack, CardRarity.Uncommon, TargetType.AllEnemies) { }
+    public ThreefoldHalo() : base(2, CardRarity.Uncommon, TargetType.AllEnemies) { }
     protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
-    { await DamageCmd.Attack(DynamicVars.Damage.BaseValue).CompatFromCard(this).WithRevenantFx(this, cardPlay.Target).TargetingAllOpponents(CombatState).Execute(context); }
-    public override async Task AfterCardPlayedLate(PlayerChoiceContext context, CardPlay cardPlay)
     {
-        if (cardPlay.Card != this) return;
-        await HaloReturnPower.Schedule(context, this);
+        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+            .CompatFromCard(this).WithRevenantFx(this, cardPlay.Target)
+            .TargetingAllOpponents(CombatState).Execute(context);
+        EnergyCost.AddThisCombat(-1, true);
     }
-    public void ReduceCostForCurrentCombat() => EnergyCost.AddThisCombat(-1, true);
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 
@@ -697,16 +695,25 @@ public sealed class Beaststone : CardModel
     protected override void OnUpgrade() { DynamicVars.Damage.UpgradeValueBy(2m); DynamicVars["Strength"].UpgradeValueBy(1m); }
 }
 
-public sealed class RadagonHalo : CardModel
+public sealed class RadagonHalo : RevenantHaloCard
 {
-    private object _combatIdentity;
+    private ICombatState _combatIdentity;
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[] { new DamageVar(9m, ValueProp.Move) };
-    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
     public override string PortraitPath => "res://revenant_assets/cards/radagon_halo.png";
-    public RadagonHalo() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy) { }
-    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay) { EnsureCombatValue(); ArgumentNullException.ThrowIfNull(cardPlay.Target); await RevenantAttackEffects.Damage(context, cardPlay.Target, DynamicVars.Damage.BaseValue, ValueProp.Move, Owner.Creature, this); await HaloReturnPower.Schedule(context, this); }
-    private void EnsureCombatValue() { if (ReferenceEquals(_combatIdentity, CombatState)) return; _combatIdentity = CombatState; DynamicVars.Damage.BaseValue = IsUpgraded ? 12m : 9m; }
-    public void DoubleDamageForCurrentCombat() { EnsureCombatValue(); DynamicVars.Damage.BaseValue *= 2m; }
+    public RadagonHalo() : base(2, CardRarity.Rare, TargetType.AnyEnemy) { }
+    protected override async Task OnPlay(PlayerChoiceContext context, CardPlay cardPlay)
+    {
+        if (!ReferenceEquals(_combatIdentity, CombatState))
+        {
+            _combatIdentity = CombatState;
+            DynamicVars.Damage.BaseValue = IsUpgraded ? 12m : 9m;
+        }
+
+        ArgumentNullException.ThrowIfNull(cardPlay.Target);
+        await RevenantAttackEffects.Damage(context, cardPlay.Target, DynamicVars.Damage.BaseValue,
+            ValueProp.Move, Owner.Creature, this);
+        DynamicVars.Damage.BaseValue *= 2m;
+    }
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 

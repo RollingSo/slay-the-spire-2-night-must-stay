@@ -39,7 +39,7 @@ public sealed class FinalBattleNoBlockPower : PowerModel
         target == Owner ? 0m : 1m;
 }
 
-public sealed class HuntPower : PowerModel, IMarkTriggerPower
+public sealed class HuntPower : PowerModel
 {
     public override PowerType Type => PowerType.Buff;
 
@@ -48,10 +48,7 @@ public sealed class HuntPower : PowerModel, IMarkTriggerPower
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
         new[] { HoverTipFactory.FromPower<NightMustStayMarkPower>() };
 
-    public async Task AfterMarkTriggered(
-        PlayerChoiceContext choiceContext,
-        Creature markedTarget,
-        CardModel triggeringCard)
+    internal async Task AfterMarkTriggered(PlayerChoiceContext choiceContext)
     {
         if (Owner.Player == null || Amount <= 0)
             return;

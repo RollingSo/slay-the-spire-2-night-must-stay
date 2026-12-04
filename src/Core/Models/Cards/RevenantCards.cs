@@ -9,12 +9,10 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
-using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
-using NightMustStay.Core.Models.Power;
 
 using NightMustStay.Core.Nodes.Vfx;
 
@@ -60,7 +58,27 @@ public sealed class CursedClawCombo : CardModel
         DynamicVars.Damage.UpgradeValueBy(2m);
 }
 
-public sealed class Halo : CardModel
+public abstract class RevenantHaloCard : CardModel
+{
+    protected RevenantHaloCard(int cost, CardRarity rarity, TargetType targetType)
+        : base(cost, CardType.Attack, rarity, targetType) { }
+
+    public override IEnumerable<CardKeyword> CanonicalKeywords => new[] { CardKeyword.Ethereal };
+
+    public override async Task AfterSideTurnStart(
+        CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    {
+        if (Pile?.Type != PileType.Discard || Owner?.Creature is not { } owner
+            || side != owner.Side || !participants.Contains(owner))
+            return;
+
+        await CardPileCmd.Add(this, PileType.Hand);
+        if (Pile?.Type == PileType.Hand)
+            RevenantAttackEffects.PlayHaloReturn(this);
+    }
+}
+
+public sealed class Halo : RevenantHaloCard
 {
     private ICombatState _lastCombatState;
     protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
@@ -69,19 +87,11 @@ public sealed class Halo : CardModel
         new DynamicVar("Growth", 4m),
     };
 
-    public override IEnumerable<CardKeyword> CanonicalKeywords =>
-        new[] { CardKeyword.Ethereal };
-
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => new[]
-    {
-        HoverTipFactory.FromKeyword(CardKeyword.Ethereal),
-    };
-
     public override string PortraitPath =>
         "res://revenant_assets/cards/halo.png";
 
     public Halo()
-        : base(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
+        : base(1, CardRarity.Common, TargetType.AnyEnemy)
     {
     }
 
@@ -99,7 +109,7 @@ public sealed class Halo : CardModel
             .Targeting(cardPlay.Target)
             .Execute(context);
 
-        await HaloReturnPower.Schedule(context, this);
+        IncreaseDamageForCurrentCombat();
     }
 
     public void IncreaseDamageForCurrentCombat() =>
