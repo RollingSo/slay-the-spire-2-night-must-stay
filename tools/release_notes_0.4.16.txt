@@ -1,0 +1,35 @@
+[h1]0.4.16｜光环回收与卡牌调整[/h1]
+
+[h2]复仇者[/h2]
+- 光环：打出后立即增加此牌的伤害。回合开始时，若此牌在弃牌堆，则将其回收。
+- 化三光环：打出后立即使此牌的耗能减 1。回合开始时，若此牌在弃牌堆，则将其回收。
+- 拉达冈的光环：打出后立即使此牌的伤害翻倍。回合开始时，若此牌在弃牌堆，则将其回收。
+
+[h2]追踪者[/h2]
+- 向死而生：每回合开始时加入手牌的随机绝境牌由 2 张减为 1 张。
+- 最终手段：为所选手牌添加绝境时，不再增加其耗能。
+
+[h2]铁之眼[/h2]
+- 猎获：联机中，任意玩家触发标记时，所有仍存活且拥有猎获的玩家都会抽牌。
+
+[h2]女爵[/h2]
+- 伟哉卡利亚：修正文案，明确洗入抽牌堆后伤害翻倍至下次打出，重复洗入不会叠加倍数。
+- 更新「无声落地」的卡图。
+
+[h1]0.4.16 | Halo Recovery and Card Changes[/h1]
+
+[h2]Revenant[/h2]
+- Halo: Its damage increases immediately after it is played. At the start of your turn, Recover it if it is in your discard pile.
+- Triple Rings of Light: Its Energy cost decreases by 1 immediately after it is played. At the start of your turn, Recover it if it is in your discard pile.
+- Radagon's Rings of Light: Its damage doubles immediately after it is played. At the start of your turn, Recover it if it is in your discard pile.
+
+[h2]Wylder[/h2]
+- Life from Death: At the start of each turn, add 1 random Desperation card to your hand, down from 2.
+- Last Resort: Granting Desperation to the chosen card no longer increases its Energy cost.
+
+[h2]Ironeye[/h2]
+- Hunt: In multiplayer, whenever any player triggers Mark, every living player with Hunt draws cards.
+
+[h2]Duchess[/h2]
+- Carian Grandeur: Clarified that shuffling it into your draw pile doubles its damage until it is next played. Shuffling it in again does not stack the multiplier.
+- Updated the artwork for Soft Landing.
