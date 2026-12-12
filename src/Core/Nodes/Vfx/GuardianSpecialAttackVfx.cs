@@ -4,14 +4,14 @@ using Godot;
 
 namespace NightMustStay.Core.Nodes.Vfx;
 
-/// <summary>Four independent attack silhouettes; deterministic and presentation-only.</summary>
+/// <summary>Three independent attack silhouettes; deterministic and presentation-only.</summary>
 public partial class GuardianSpecialAttackVfx : CombatVfxCanvas
 {
-    public enum Kind { Topple, Heavenfall, PhantomCoStrike, PhantomSpear }
+    public enum Kind { Topple, PhantomCoStrike = 2, PhantomSpear }
     public Kind AttackKind { get; set; }
     public bool EchoOnly { get; set; }
     public Action? OnStart { get; set; }
-    public float Duration => AttackKind == Kind.Heavenfall ? 1.8f : .65f;
+    public float Duration => .65f;
     private float _age;
     private bool _manual;
     private readonly Vector2[] _curve = new Vector2[25];
@@ -47,42 +47,6 @@ public partial class GuardianSpecialAttackVfx : CombatVfxCanvas
                 Ribbon(air, 12); Ribbon(white, 2);
             }
             Splinters(t, new Vector2(0, 55 - t * 180), air, 6, 55, -MathF.PI * .5f);
-            return;
-        }
-        if (AttackKind == Kind.Heavenfall)
-        {
-            Color gold = Fade(new Color("FFD478"), (1 - Ease(.25f, 1, t)) * .9f);
-            Color cyan = Fade(new Color("4AC6EF"), (1 - Ease(.2f, .85f, t)) * .8f);
-            // Arrival is immediate: this node is spawned only after the 1.625s prelude.
-            float y = -260 + Ease(0, .1f, t) * 305;
-            if (t < .22f)
-            {
-                Shard(new Vector2(0, y - 100), 175, 45, MathF.PI * .5f, cyan);
-                Shard(new Vector2(0, y - 45), 100, 13, MathF.PI * .5f, Fade(new Color("FFFFFF"), 1 - t * 3));
-                for (int lane = -3; lane <= 3; lane++)
-                    DrawLine(new Vector2(lane * 50, y - 320), new Vector2(lane * 15, y - 20), cyan, 5, true);
-            }
-            if (t >= .08f)
-            {
-                float u = (t - .08f) / .92f;
-                for (int ring = 0; ring < 3; ring++)
-                {
-                    float radius = 70 + Ease(0, .65f, u) * (340 - ring * 65) + u * 35;
-                    for (int i = 0; i < _curve.Length; i++)
-                    {
-                        float a = i * MathF.Tau / (_curve.Length - 1);
-                        _curve[i] = new Vector2(MathF.Cos(a) * radius, 65 + MathF.Sin(a) * radius * .23f);
-                    }
-                    Ribbon(gold, 24 - ring * 5); Ribbon(Fade(new Color("FFF4CE"), gold.A), 4);
-                }
-                Splinters(u, new Vector2(0, 50), gold, 16, 275);
-                for (int feather = 0; feather < 8; feather++)
-                {
-                    float a = feather * MathF.Tau / 8;
-                    Vector2 p = new(MathF.Cos(a) * (45 + u * 260), 40 - MathF.Sin(a) * 60 - u * 100);
-                    Shard(p, 22 * (1 - u * .5f), 5, a + u * 2, cyan);
-                }
-            }
             return;
         }
         if (AttackKind == Kind.PhantomSpear)

@@ -4,8 +4,7 @@ using System.Reflection;
 using Godot;
 using NightMustStay.Core.Nodes.Vfx;
 
-// Baselines snapshot the immediately preceding production sources, not the older
-// October 16 optimization. Native Grand Finale VFX are deliberately not replaced.
+// Reverse Time retains its pixel baseline. Waltz checks reused buffers against a fresh render.
 public partial class TimeWaltzEquivalence : Node
 {
     public override async void _Ready()
@@ -27,22 +26,35 @@ public partial class TimeWaltzEquivalence : Node
                     foreach (bool impact in new[] { false, true })
                     {
                         Vector2 focus = new(size.X * .52f, size.Y * .48f);
-                        var oldWaltz = new OctoberMidnightWaltzVfx(); oldWaltz.Seek(t, impact, focus);
-                        var newWaltz = new DuchessMidnightWaltzVfx(); newWaltz.Seek(t, impact, focus);
-                        await Compare(oldWaltz, newWaltz, $"Waltz impact={impact} {size} {t}");
+                        var fresh = new DuchessMidnightWaltzVfx(); fresh.Seek(t, impact, focus);
+                        var reused = new DuchessMidnightWaltzVfx();
+                        reused.Seek(.36f, !impact, focus);
+                        viewport.AddChild(reused);
+                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                        viewport.RemoveChild(reused);
+                        reused.Seek(t, impact, focus);
+                        await Compare(fresh, reused, $"Waltz impact={impact} {size} {t}", t > .05f && t < .8f);
                     }
                 }
                 foreach (float t in new[] { .24f, .78f, .95f })
                 {
-                    var oldGroup = new Node2D(); var newGroup = new Node2D();
+                    Vector2 TargetFocus(int i) => new(size.X * (.32f + i * .09f), size.Y * (.43f + i % 2 * .1f));
+                    var freshGroup = new Node2D(); var reusedGroup = new Node2D();
                     for (int target = 0; target < 5; target++)
                     {
-                        Vector2 focus = new(size.X * (.32f + target * .09f), size.Y * (.43f + target % 2 * .1f));
-                        var oldImpact = new OctoberMidnightWaltzVfx(); oldImpact.Seek(t, true, focus);
-                        var newImpact = new DuchessMidnightWaltzVfx(); newImpact.Seek(t, true, focus);
-                        oldGroup.AddChild(oldImpact); newGroup.AddChild(newImpact);
+                        Vector2 focus = TargetFocus(target);
+                        var freshImpact = new DuchessMidnightWaltzVfx(); freshImpact.Seek(t, true, focus);
+                        var reusedImpact = new DuchessMidnightWaltzVfx(); reusedImpact.Seek(.12f, true, focus);
+
+                        freshGroup.AddChild(freshImpact); reusedGroup.AddChild(reusedImpact);
                     }
-                    await Compare(oldGroup, newGroup, $"Waltz five overlapping targets {size} {t}");
+                    viewport.AddChild(reusedGroup);
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    viewport.RemoveChild(reusedGroup);
+                    for (int target = 0; target < 5; target++)
+                        reusedGroup.GetChild<DuchessMidnightWaltzVfx>(target).Seek(t, true,
+                            TargetFocus(target));
+                    await Compare(freshGroup, reusedGroup, $"Waltz five overlapping targets {size} {t}", true);
                 }
             }
             GD.Print($"TIME_WALTZ_PIXEL_EQUIVALENCE_OK samples={samples}");
@@ -88,7 +100,7 @@ public partial class TimeWaltzEquivalence : Node
                 if (DrawBenchmark.AfterBytes > DrawBenchmark.BeforeBytes) throw new Exception($"Allocation regression: {label}");
             }
 
-            async System.Threading.Tasks.Task Compare(Node2D before, Node2D after, string label)
+            async System.Threading.Tasks.Task Compare(Node2D before, Node2D after, string label, bool requireVisible = false)
             {
                 viewport.AddChild(before);
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -99,6 +111,8 @@ public partial class TimeWaltzEquivalence : Node
                 await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 using Image actualImage = viewport.GetTexture().GetImage();
                 byte[] actual = actualImage.GetData();
+                if (requireVisible && actualImage.GetUsedRect().Size.X < 50)
+                    throw new Exception($"Missing effect {label}");
                 if (!expected.AsSpan().SequenceEqual(actual))
                 {
                     int changed = 0, maximum = 0;

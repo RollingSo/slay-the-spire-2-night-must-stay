@@ -216,10 +216,7 @@ namespace NightMustStay.Core.Models.Power
             if (attacker.IsAlive)
             {
                 if (HeavenfallVisual)
-                {
-                    await GuardianAttackEffects.PlayHeavenfallPrelude(base.Owner);
-                    GuardianAttackEffects.PlaySpecial(attacker, GuardianSpecialAttackVfx.Kind.Heavenfall);
-                }
+                    GuardianAttackEffects.PlayHeavenfallImpact(attacker, base.Owner);
                 else
                     NightreignHitVfx.PlayGuardianCounter(attacker, base.Owner, base.Amount);
                 await NightMustStay.Core.Compatibility.Sts2BranchCompat.Damage(choiceContext, attacker, base.Amount, CounterDamageProps, base.Owner, null);

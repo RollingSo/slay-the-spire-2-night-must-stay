@@ -23,7 +23,7 @@ public static class WylderAttackEffects
         command.WithHitFx().WithHitVfxNode(target => Create(target, kind, attacker));
 
     public static AttackCommand WithEndTheNightFx(this AttackCommand command) =>
-        command.WithHitFx().WithHitVfxNode(WylderEndTheNightVfx.CreateImpact);
+        command.WithHitFx(null, null, HeavySfx).WithHitVfxNode(WylderEndTheNightVfx.CreateImpact);
 
     public static Node2D? Create(Creature target, WylderAttackVfx.Kind kind, Creature attacker)
     {

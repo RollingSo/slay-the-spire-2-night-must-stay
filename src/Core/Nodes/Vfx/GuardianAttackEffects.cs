@@ -1,5 +1,4 @@
 #nullable enable
-using System.Threading.Tasks;
 using Godot;
 using MegaCrit.Sts2.Core.Audio.Debug;
 using MegaCrit.Sts2.Core.Combat;
@@ -9,8 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.TestSupport;
 using MegaCrit.Sts2.Core.ValueProps;
-using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Nodes.Vfx;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 
 namespace NightMustStay.Core.Nodes.Vfx;
 
@@ -50,30 +48,63 @@ public static class GuardianAttackEffects
     {
         if (TestMode.IsOn || NonInteractiveMode.IsActive || target.IsDead
             || target.GetCreatureNode() is not { } node) return null;
-        var accent = new GuardianSpecialAttackVfx { AttackKind = kind, EchoOnly = echoOnly,
+        return new GuardianSpecialAttackVfx { AttackKind = kind, EchoOnly = echoOnly,
             GlobalPosition = node.VfxSpawnPosition, ZIndex = 20,
             OnStart = () => PlaySound(kind == GuardianSpecialAttackVfx.Kind.Topple
-                ? GuardianAttackVfx.Kind.Whirlwind : kind == GuardianSpecialAttackVfx.Kind.Heavenfall
-                    ? GuardianAttackVfx.Kind.Counter : GuardianAttackVfx.Kind.Weapon) };
-        if (kind != GuardianSpecialAttackVfx.Kind.Heavenfall) return accent;
-        // Reuse the original production center/ground bursts as well as our cyan/gold accents.
-        var combined = new Node2D { ZIndex = 20 };
-        if (NGrandFinaleImpactVfx.Create(target) is { } original) combined.AddChild(original);
-        combined.AddChild(accent);
-        return new GuardianHeavenfallImpactContainer { Effect = combined };
+                ? GuardianAttackVfx.Kind.Whirlwind : GuardianAttackVfx.Kind.Weapon) };
     }
 
-    public static async Task PlayHeavenfallPrelude(Creature owner)
+    public static AttackCommand WithHeavenfallFx(this AttackCommand command)
     {
-        if (TestMode.IsOn || NonInteractiveMode.IsActive || CombatManager.Instance.IsEnding
-            || NCombatRoom.Instance?.CombatVfxContainer is not { } container
-            || owner.GetCreatureNode() is not { } node) return;
-        if (NGrandFinaleVfx.Create(owner) is not { } original) return;
-        container.AddChildSafely(original);
-        container.AddChildSafely(new GuardianHeavenfallPreludeVfx {
-            GlobalPosition = node.VfxSpawnPosition, ZIndex = 27 });
-await Cmd.Wait(NightreignHitVfx.GrandFinaleAnticipationSeconds, false);
+        GuardianHeavenfallPreludeVfx? prelude = null;
+        return command.WithAttackerFx(() =>
+        {
+            if (command.Attacker is not { } dealer || GetVisual(dealer) is not { } caster) return null;
+            return prelude = new GuardianHeavenfallPreludeVfx
+            {
+                Position = VfxPosition(dealer, caster.VfxSpawnPosition),
+                ZIndex = 18,
+            };
+        }).WithHitVfxNode(target =>
+        {
+            if (prelude is not null && GodotObject.IsInstanceValid(prelude))
+            {
+                prelude.Hide();
+                prelude.QueueFree();
+            }
+            prelude = null;
+            return CreateHeavenfallImpact(target, command.Attacker);
+        });
     }
+
+    public static Node2D? CreateHeavenfallImpact(Creature target, Creature? dealer)
+    {
+        if (GetVisual(target) is not { } node) return null;
+        Vector2 hit = VfxPosition(target, node.VfxSpawnPosition);
+        Vector2 ground = VfxPosition(target, node.GetBottomOfHitbox());
+        var caster = dealer?.GetCreatureNode();
+        return new GuardianHeavenfallImpactVfx
+        {
+            Position = hit,
+            GroundOffset = ground - hit,
+            Facing = caster != null && caster.VfxSpawnPosition.X > node.VfxSpawnPosition.X ? -1 : 1,
+            ZIndex = 20,
+            OnStart = () => PlaySound(GuardianAttackVfx.Kind.Counter),
+        };
+    }
+
+    public static void PlayHeavenfallImpact(Creature target, Creature dealer)
+    {
+        if (CreateHeavenfallImpact(target, dealer) is { } impact)
+            target.GetVfxContainer()?.AddChildSafely(impact);
+    }
+
+    private static NCreature? GetVisual(Creature target) =>
+        TestMode.IsOn || NonInteractiveMode.IsActive || target == null || target.IsDead || target.GetVfxContainer() == null
+            ? null : target.GetCreatureNode();
+
+    private static Vector2 VfxPosition(Creature creature, Vector2 world) =>
+        CombatVfxAnchor.Local(creature.GetVfxContainer(), world);
 
     public static void PlaySpecial(Creature target, GuardianSpecialAttackVfx.Kind kind, bool echoOnly = false)
     {

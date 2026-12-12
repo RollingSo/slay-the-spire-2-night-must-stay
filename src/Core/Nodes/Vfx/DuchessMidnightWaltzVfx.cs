@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Godot;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
@@ -10,98 +11,61 @@ using MegaCrit.Sts2.Core.TestSupport;
 
 namespace NightMustStay.Core.Nodes.Vfx;
 
-/// <summary>
-/// Gives Midnight Waltz the same staged anticipation and synchronized impact
-/// cadence as Grand Finale, then layers Duchess-owned moonlit stage graphics
-/// over the original production VFX.
-/// </summary>
-public partial class DuchessMidnightWaltzVfx : Node2D
+public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
 {
     private enum Phase { Prelude, Impact }
-
-    private static readonly Color Night = new("071226");
-    private static readonly Color Moon = new("DDEBFF");
-    private static readonly Color Blue = new("75AFFF");
-    private static readonly Color Gold = new("FFD98A");
 
     private Phase _phase;
     private float _age;
     private Vector2 _focus;
     private bool _manual;
-    private CachedVfxArc _outerRing, _moonRing, _impactRing;
-    private readonly Vector2[] _clockTicks = new Vector2[22];
-    // AOE impacts share immutable angle tables. Allocate only the vertex buffers
-    // for the phase this instance actually draws, not all three arcs per enemy.
-    private static readonly Vector2[] OuterRingDirections = CachedVfxArc.Directions(0f, Mathf.Tau, 96);
-    private static readonly Vector2[] MoonRingDirections = CachedVfxArc.Directions(-2.7f, 1.15f, 58);
-    private static readonly Vector2[] ImpactRingDirections = CachedVfxArc.Directions(-2.75f, 1.25f, 48);
-    private static readonly Vector2[] TickDirections = MakeDirections(12, i => -Mathf.Pi / 2f + i * Mathf.Tau / 12f);
-    private static readonly Vector2[] SlashDirections = MakeDirections(4, i => -0.85f + i * 0.55f);
-    private static readonly Vector2[] SparkDirections = MakeDirections(12, i => i * Mathf.Tau / 12f + 0.25f);
-
+    private Vector2 _ground = new(0, 85);
     // Deterministic offline checks do not instantiate any native production VFX.
     internal void Seek(float progress, bool impact, Vector2 focus)
     {
         _manual = true;
         _phase = impact ? Phase.Impact : Phase.Prelude;
         _focus = focus;
-_age = Mathf.Clamp(progress, 0f, 1f) * (impact ? 0.7f : NightreignHitVfx.GrandFinaleAnticipationSeconds);
+        _ground = focus + new Vector2(0, 85);
+        _age = Mathf.Clamp(progress, 0f, 1f) * (impact ? 0.7f : NGrandFinaleVfx.totalAnticipationDuration);
         QueueRedraw();
-    }
-
-    private static Vector2[] MakeDirections(int count, Func<int, float> angle)
-    {
-        var result = new Vector2[count];
-        for (int i = 0; i < count; i++) result[i] = Vector2.FromAngle(angle(i));
-        return result;
     }
 
     public static async Task PlayPrelude(Creature owner)
     {
-        if (TestMode.IsOn)
+        if (TestMode.IsOn || NonInteractiveMode.IsActive
+            || NCombatRoom.Instance?.CombatVfxContainer is not { } container
+            || owner?.GetCreatureNode() is not { } ownerNode)
             return;
 
-        Control container = NCombatRoom.Instance?.CombatVfxContainer;
-        NGrandFinaleVfx original = NGrandFinaleVfx.Create(owner);
-        if (container != null && original != null)
-            container.AddChildSafely(original);
-
-        if (container != null && owner?.GetCreatureNode() is { } ownerNode)
+        container.AddChildSafely(new DuchessMidnightWaltzVfx
         {
-            var accent = new DuchessMidnightWaltzVfx
-            {
-                Name = "DuchessMidnightWaltzPrelude",
-                _phase = Phase.Prelude,
-                _focus = ownerNode.VfxSpawnPosition,
-                ZIndex = 26,
-            };
-            container.AddChildSafely(accent);
-        }
+            Name = "DuchessMidnightWaltzPrelude",
+            _phase = Phase.Prelude,
+            _focus = CombatVfxAnchor.Local(container, ownerNode.VfxSpawnPosition),
+            _ground = CombatVfxAnchor.Local(container, ownerNode.GetBottomOfHitbox()),
+            ZIndex = 26,
+        });
 
-        // Grand Finale deliberately holds damage until its spotlight, wind-up,
-        // slash and hit cue have completed. Keep the exact production timing.
-await Cmd.Wait(NightreignHitVfx.GrandFinaleAnticipationSeconds, false);
+        await Cmd.Wait(NGrandFinaleVfx.totalAnticipationDuration, false);
+        if (GodotObject.IsInstanceValid(container) && container.IsInsideTree())
+            MegaCrit.Sts2.Core.Nodes.NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Short, -1f);
     }
 
     public static Node2D CreateImpact(Creature target)
     {
-        if (TestMode.IsOn)
+        if (TestMode.IsOn || NonInteractiveMode.IsActive || target == null || target.IsDead)
             return null;
 
-        NGrandFinaleImpactVfx original = NGrandFinaleImpactVfx.Create(target);
-        if (target?.GetCreatureNode() is not { } targetNode)
-            return original;
+        if (target.GetCreatureNode() is not { } targetNode) return null;
 
-        var root = new DuchessMidnightWaltzVfx
+        return new DuchessMidnightWaltzVfx
         {
             Name = "DuchessMidnightWaltzImpact",
             _phase = Phase.Impact,
-            _focus = targetNode.VfxSpawnPosition,
+            _focus = CombatVfxAnchor.Local(target.GetVfxContainer(), targetNode.VfxSpawnPosition),
             ZIndex = 27,
         };
-        if (original != null)
-            root.AddChild(original);
-        return root;
     }
 
     public override void _Process(double delta)
@@ -109,7 +73,7 @@ await Cmd.Wait(NightreignHitVfx.GrandFinaleAnticipationSeconds, false);
         if (_manual) return;
         _age += (float)delta;
         float lifetime = _phase == Phase.Prelude
-? NightreignHitVfx.GrandFinaleAnticipationSeconds + 0.12f
+            ? NGrandFinaleVfx.totalAnticipationDuration + 0.12f
             : 0.7f;
         if (_age >= lifetime)
         {
@@ -127,76 +91,125 @@ await Cmd.Wait(NightreignHitVfx.GrandFinaleAnticipationSeconds, false);
             DrawImpact();
     }
 
+    private static readonly Color Gold = new("FFBD54"), Light = new("FFF3B4"), Sea = new("129ABB"),
+        Foam = new("ACFFF6"), Violet = new("24153F");
+    private static readonly Vector2[] Dial = MakeDial();
+    private readonly Vector2[] _arc = new Vector2[14];
+    private Vector2[] _clock;
+    private readonly Vector2[] _blade = new Vector2[26];
+    private readonly Vector2[] _ticks = new Vector2[24];
+
+    private static Vector2[] MakeDial()
+    {
+        var dial = new Vector2[12];
+        for (int i = 0; i < dial.Length; i++) dial[i] = Vector2.FromAngle(i * Mathf.Tau / 12);
+        return dial;
+    }
+
+    // One polyline per sweep. Reuse it after Godot copies the submitted points.
+    private void Sweep(Vector2 center, Vector2 size, float tilt, float start, float span, float width, Color color)
+    {
+        if (color.A < .005f || width < .2f) return;
+        var x = Vector2.FromAngle(tilt);
+        var y = new Vector2(-x.Y, x.X);
+        // Short arcs span at most a third-turn. Only the caster draws the full dial.
+        var points = span > Mathf.Pi ? (_clock ??= new Vector2[45]) : _arc;
+        var d = Vector2.FromAngle(start);
+        var step = Vector2.FromAngle(span / (points.Length - 1));
+        for (int i = 0; i < points.Length; i++)
+        {
+            points[i] = center + x * (size.X * d.X) + y * (size.Y * d.Y);
+            d = new(d.X * step.X - d.Y * step.Y, d.X * step.Y + d.Y * step.X);
+        }
+        DrawPolyline(points, color, width, true);
+    }
+
     private void DrawPrelude()
     {
-float duration = NightreignHitVfx.GrandFinaleAnticipationSeconds;
-        float t = Mathf.Clamp(_age / duration, 0f, 1f);
-        float swell = Mathf.SmoothStep(0f, 1f, t);
-        Vector2 size = GetViewportRect().Size;
-
-        DrawRect(new Rect2(Vector2.Zero, size), new Color(Night, 0.12f + swell * 0.34f));
-
-        float ringRadius = Mathf.Lerp(185f, 78f, swell);
-        (_outerRing ??= new CachedVfxArc(OuterRingDirections)).Draw(this, _focus, ringRadius,
-            new Color(Blue, 0.2f + 0.65f * swell), 4f + 4f * swell);
-        (_moonRing ??= new CachedVfxArc(MoonRingDirections)).Draw(this, _focus, ringRadius + 14f,
-            new Color(Moon, 0.15f + 0.72f * swell), 7f);
-
-        for (int i = 0; i < 12; i++)
+        float t = _age / NGrandFinaleVfx.totalAnticipationDuration;
+        float a = Ease(0, .18f, t) * (1 - Ease(.94f, 1.07f, t));
+        float close = Ease(.78f, 1, t);
+        float r = 127 + 45 * (1 - Ease(0, .74f, t)) - 28 * close;
+        Vector2 c = _focus + Vector2.Up * 18;
+        Sweep(c, Vector2.One * r, 0, 0, Mathf.Tau, 13, Fade(Violet, .72f * a));
+        Sweep(c, Vector2.One * r, 0, 0, Mathf.Tau, 2, Fade(Gold, a));
+        for (int i = 0; i < Dial.Length; i++)
         {
-            Vector2 direction = TickDirections[i];
-            float tick = i == 0 ? 22f : 13f;
-            Vector2 from = _focus + direction * (ringRadius - tick);
-            Vector2 to = _focus + direction * (ringRadius + 4f);
-            if (i == 0)
-                DrawLine(from, to, new Color(Gold, 0.25f + 0.7f * swell), 5f, true);
-            else
-            {
-                _clockTicks[(i - 1) * 2] = from;
-                _clockTicks[(i - 1) * 2 + 1] = to;
-            }
+            _ticks[2 * i] = c + Dial[i] * (r - (i % 3 == 0 ? 22 : 12));
+            _ticks[2 * i + 1] = c + Dial[i] * (r + 3);
         }
-        // These eleven disjoint marks share style and retain their original
-        // order, so they can use one native multiline command without overlap.
-        DrawMultiline(_clockTicks, new Color(Moon, 0.25f + 0.7f * swell), 3f, true);
+        DrawMultiline(_ticks, Fade(Gold, a), 4, true);
+        float hand = -Mathf.Pi / 2 - 2.1f * (1 - Ease(.06f, .94f, t));
+        Shard(c + Vector2.FromAngle(hand) * r * .41f, r * .54f, 4, hand, Fade(Light, a));
+        Vector2 noon = c + Vector2.Up * (r + 16);
+        var numeral = Fade(Light, a);
+        DrawLine(noon + new Vector2(-17,-11), noon + new Vector2(-5,11), numeral, 3, true);
+        DrawLine(noon + new Vector2(-5,-11), noon + new Vector2(-17,11), numeral, 3, true);
+        DrawLine(noon + new Vector2(3,-11), noon + new Vector2(3,11), numeral, 3, true);
+        DrawLine(noon + new Vector2(12,-11), noon + new Vector2(12,11), numeral, 3, true);
 
-        float sweep = Mathf.Lerp(-size.X * 0.2f, size.X * 1.1f, t);
+        Vector2 size = new(155 + close * 64, 38);
+        float turn = t * Mathf.Tau + close * 1.8f;
         for (int i = 0; i < 3; i++)
         {
-            float y = _focus.Y - 105f + i * 42f;
-            DrawLine(new Vector2(sweep - 250f - i * 55f, y + 70f),
-                new Vector2(sweep + 95f, y - 70f),
-                new Color(i == 1 ? Moon : Blue, 0.12f + 0.36f * swell),
-                9f - i * 2f, true);
+            float angle = i * Mathf.Tau / 3 + .51f;
+            Sweep(_ground, size, 0, turn + angle, 1.81f, 8, Fade(Sea, a));
+            Sweep(_ground, size * .88f, 0, turn + angle + .33f, 1.46f, 2, Fade(Foam, a));
+            float beat = Ease(.08f + i * .27f, .19f + i * .27f, t);
+            if (beat <= 0) continue;
+            Vector2 step = _ground + Vector2.FromAngle(angle) * size * .8f;
+            Vector2 toe = Vector2.FromAngle(angle + 1.17f);
+            Shard(step, 23, 10, toe.Angle(), Fade(Gold, beat * a * .63f));
+            Shard(step + toe * 6, 12, 6, toe.Angle(), Fade(Light, beat * a));
+            DrawCircle(step - toe * 10, 4, Fade(Light, beat * a));
         }
+    }
+
+    private void Blade(Vector2 size, float tilt, float head, float alpha)
+    {
+        if (alpha < .01f) return;
+        Vector2 x = Vector2.FromAngle(tilt);
+        Vector2 y = new(-x.Y, x.X);
+        for (int i = 0; i <= 13; i++)
+        {
+            float u = i / 13f;
+            var d = Vector2.FromAngle(head - 2.04f * (1 - u));
+            var offset = x * (size.X * d.X) + y * (size.Y * d.Y);
+            _arc[i] = _blade[i] = _focus + offset;
+            if (i > 0 && i < 13)
+                _blade[26 - i] = _focus + offset * (1 - .32f * u * (1 - u) * (1 + 5 * u) * alpha);
+        }
+        DrawColoredPolygon(_blade, Fade(Sea, alpha));
+        DrawPolyline(_arc, Fade(Foam, alpha), 3.5f * alpha, true);
     }
 
     private void DrawImpact()
     {
-        float t = Mathf.Clamp(_age / 0.7f, 0f, 1f);
-        float fade = 1f - t;
-        float reach = Mathf.Lerp(55f, 205f, Mathf.Sqrt(t));
-
-        DrawCircle(_focus, Mathf.Lerp(12f, 72f, t),
-            new Color(Moon, 0.28f * fade));
-        (_impactRing ??= new CachedVfxArc(ImpactRingDirections)).Draw(this, _focus, Mathf.Lerp(28f, 145f, t),
-            new Color(Blue, 0.9f * fade), 9f * fade + 2f);
-
-        for (int i = 0; i < 4; i++)
+        float t = _age;
+        float spin = 1 - Mathf.Pow(1 - Mathf.Min(t / .56f, 1), 3);
+        float a = 1 - Ease(.12f, .63f, t);
+        float tilt = -.53f + spin * .77f;
+        float radius = 101 + spin * 50;
+        Vector2 size = new(radius, radius * .48f);
+        // Three linked blades, one contact. Only the caster owns the clock.
+        for (int i = 0; i < 3; i++)
         {
-            Vector2 direction = SlashDirections[i];
-            Vector2 normal = new(-direction.Y, direction.X);
-            Vector2 center = _focus + normal * ((i - 1.5f) * 18f);
-            DrawLine(center - direction * reach, center + direction * reach,
-                new Color(i % 2 == 0 ? Moon : Gold, fade), 8f - i, true);
-            DrawLine(center - direction * reach, center + direction * reach,
-                new Color(Blue, 0.7f * fade), 2f, true);
+            float head = spin * 3.7f + i * Mathf.Tau / 3;
+            Vector2 p = _focus + (Vector2.FromAngle(head) * size).Rotated(tilt);
+            Sweep(_focus, size * .89f, tilt, head - 1.91f, 1.81f, 14 * a, Fade(Violet, .86f * a));
+            Blade(size, tilt, head, a);
+            Sweep(_focus, size * 1.16f, tilt, head - 1.22f, 1.12f, 2 * a, Fade(Gold, a));
+            Shard(p, 19, 5, tilt + 1.57f, Fade(Gold, a));
+            Shard(p, 11, 3, tilt, Fade(Light, a));
         }
-
-        for (int i = 0; i < 12; i++)
+        float cut = 1 - Ease(.044f, .27f, t);
+        Shard(_focus, 154, 17 * cut, -.57f, Fade(Gold, cut));
+        Shard(_focus, 186, 7 * cut, -.57f, Fade(Light, cut));
+        Shard(_focus, 83, 7 * cut, 1.33f, Fade(Light, cut));
+        for (int i = 0; i < 6; i++)
         {
-            Vector2 p = _focus + SparkDirections[i] * Mathf.Lerp(34f, 176f, t);
-            DrawCircle(p, 2.5f + (i % 3), new Color(i % 3 == 0 ? Gold : Moon, fade));
+            var p = _focus + Dial[i * 2] * (52 + spin * (61 + i % 2 * 34)) + Vector2.Down * (t * t * 106);
+            Shard(p, 11 - 9 * t, 3, t * 5 + i, Fade(i % 2 == 0 ? Gold : Foam, 1 - Ease(.21f, .7f, t)));
         }
     }
 }

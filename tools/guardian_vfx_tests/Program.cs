@@ -30,4 +30,18 @@ foreach (bool wind in new[] { false, true })
     Assert(attack.HitVfx == null && attack.HitSfx == null, "Legacy effect was not cleared.");
     Assert(((System.Collections.ICollection)Field("_customHitVfxNodes")).Count == 1, "Expected one VFX factory.");
 }
+AttackCommand heavenfall = DamageCmd.Attack(100m).WithHitFx("fallback", "fallback_sfx");
+Assert(ReferenceEquals(heavenfall, heavenfall.WithHeavenfallFx()), "Heavenfall must decorate the original attack.");
+Assert(heavenfall.HitVfx == "fallback" && heavenfall.HitSfx == "fallback_sfx",
+    "Heavenfall must preserve any feedback configured by its caller.");
+object HeavenfallField(string name) => typeof(AttackCommand).GetField(name,
+    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(heavenfall)!;
+Assert((decimal)HeavenfallField("_damagePerHit") == 100m && (int)HeavenfallField("_hitCount") == 1,
+    "Heavenfall presentation changed damage or hit count.");
+var preludeFactories = (IReadOnlyList<Func<Godot.Node2D?>>)HeavenfallField("_customAttackerVfxNodes");
+var impactFactories = (IReadOnlyList<Func<MegaCrit.Sts2.Core.Entities.Creatures.Creature, Godot.Node2D?>>)
+    HeavenfallField("_customHitVfxNodes");
+Assert(preludeFactories.Count == 1 && preludeFactories[0]() == null, "Expected one headless-safe prelude.");
+Assert(impactFactories.Count == 1 && impactFactories[0](null!) == null, "Expected one headless-safe impact.");
+Console.WriteLine("PASS: Heavenfall registers one prelude and one impact; attack settings are preserved.");
 Console.WriteLine("PASS: three test-mode factories/facades; weapon/wind preserve damage and hit count and clear legacy VFX/SFX.");

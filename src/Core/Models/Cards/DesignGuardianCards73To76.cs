@@ -55,7 +55,7 @@ namespace NightMustStay.Core.Models.Cards
         {
             ArgumentNullException.ThrowIfNull(cardPlay.Target);
             await DamageCmd.Attack(DynamicVars.Damage.BaseValue).CompatFromCard(this)
-                .Targeting(cardPlay.Target).WithGuardianWeaponFx().Execute(context);
+                .Targeting(cardPlay.Target).WithHeavenfallFx().Execute(context);
         }
 
         protected override void OnUpgrade() => CardCmd.ApplyKeyword(this, CardKeyword.Retain);
