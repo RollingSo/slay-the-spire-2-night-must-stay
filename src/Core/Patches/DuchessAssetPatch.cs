@@ -232,11 +232,16 @@ namespace NightMustStay.Core.Patches
             starCounter.VisibilityChanged += PositionMomentCounter;
             starCounter.Resized += PositionMomentCounter;
             PositionMomentCounter();
-            ApplyMomentCounterVisuals(momentCounter);
+            bool visualsReady = false;
             var deck = player.Deck;
             void RefreshDeckVisibility()
             {
                 bool visible = HasMomentCards(player);
+                if (visible && !visualsReady)
+                {
+                    ApplyMomentCounterVisuals(momentCounter);
+                    visualsReady = true;
+                }
                 if (!visible && momentCounter.Visible)
                     NHoverTipSet.Remove(momentCounter);
                 momentCounter.Visible = visible;

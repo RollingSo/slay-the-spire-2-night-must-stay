@@ -13,7 +13,7 @@ internal static class WylderDialogueRegression
 {
     private static Dictionary<string, string> _table = new();
 
-    public static void Run()
+    public static void Run(bool architectOnly = false)
     {
         var fixture = new Harmony("NightMustStay.Wylder.AncientDialogue.Regression");
         fixture.Patch(AccessTools.Method(typeof(LocString), nameof(LocString.Exists), new[] { typeof(string), typeof(string) }),
@@ -30,6 +30,26 @@ internal static class WylderDialogueRegression
 
             foreach (string locale in new[] { "zhs", "eng", "jpn", "kor" })
             {
+                if (architectOnly)
+                {
+                    _table = JsonSerializer.Deserialize<Dictionary<string, string>>(
+                        File.ReadAllText($"NightMustStay/localization/{locale}/ancients.json"))!;
+                    var set = NewSet();
+                    var register = AccessTools.Method(typeof(GuardianArchitectDialoguePatch), "EnsureCharacterDialogues")!;
+                    foreach (var name in new[] { "GUARDIAN", "IRONEYE", "REVENANT", "DUCHESS", "WYLDER" })
+                    {
+                        register.Invoke(null, new object[] { set, name });
+                        var id = new ModelId(ModelDb.GetCategory(typeof(CharacterModel)), name);
+                        for (int visit = 0; visit <= 12; visit++)
+                        {
+                            var choices = set.GetValidDialogues(id, visit, visit + 1, false).ToArray();
+                            if (choices.Length == 0) throw new Exception($"{locale}/{name}: empty Architect visit {visit}");
+                            foreach (var choice in choices) Read(choice);
+                            checks++;
+                        }
+                    }
+                    continue;
+                }
                 using (var characters = JsonDocument.Parse(File.ReadAllText($"NightMustStay/localization/{locale}/characters.json")))
                 {
                     foreach (string state in new[] { "alive", "dead" })
@@ -99,6 +119,11 @@ internal static class WylderDialogueRegression
                 AccessTools.Method(typeof(GuardianArchitectDialoguePatch), "EnsureCharacterDialogues")!
                     .Invoke(null, new object[] { architect, "WYLDER" });
                 Check(architect, "THE_ARCHITECT", locale, ref checks);
+            }
+            if (architectOnly)
+            {
+                Console.WriteLine($"PASS: {checks} Architect dialogue selections across five characters and four locales.");
+                return;
             }
             Console.WriteLine($"PASS: {checks} Wylder Ancient dialogue lines, end-turn banter, and Vakuu dialogue selection for all five Nightfarers in four locales.");
         }

@@ -6,7 +6,6 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.TestSupport;
 
 namespace NightMustStay.Core.Nodes.Vfx;
@@ -28,7 +27,7 @@ public partial class WylderEndTheNightVfx : CombatVfxCanvas
         {
             _phase = Phase.Prelude, _focus = CombatVfxAnchor.Local(container, node.VfxSpawnPosition), ZIndex = 28,
         });
-        await Cmd.Wait(NGrandFinaleVfx.totalAnticipationDuration, false);
+        await Cmd.Wait(FinaleAnticipationDuration, false);
         if (GodotObject.IsInstanceValid(container) && container.IsInsideTree())
             MegaCrit.Sts2.Core.Nodes.NGame.Instance?.ScreenShake(ShakeStrength.Strong, ShakeDuration.Short, -1f);
     }
@@ -48,7 +47,7 @@ public partial class WylderEndTheNightVfx : CombatVfxCanvas
     public override void _Process(double delta)
     {
         _age += (float)delta;
-        float lifetime = _phase == Phase.Prelude ? NGrandFinaleVfx.totalAnticipationDuration + .08f : .76f;
+        float lifetime = _phase == Phase.Prelude ? FinaleAnticipationDuration + .08f : .76f;
         if (_age >= lifetime) { QueueFree(); return; }
         QueueRedraw();
     }
@@ -66,7 +65,7 @@ public partial class WylderEndTheNightVfx : CombatVfxCanvas
 
     private void DrawPrelude()
     {
-        float t = _age / NGrandFinaleVfx.totalAnticipationDuration;
+        float t = _age / FinaleAnticipationDuration;
         float gather = Ease(0, .86f, t);
         float snap = Ease(.87f, 1, t);
         float a = Ease(0, .22f, t) * (1 - Ease(.96f, 1.045f, t));

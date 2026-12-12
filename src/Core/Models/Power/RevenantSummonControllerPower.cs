@@ -33,17 +33,30 @@ public sealed class RevenantSummonControllerPower : PowerModel
     // it should never occupy a visible power slot in the combat UI.
     protected override bool IsVisibleInternal => false;
 
-    public override decimal ModifyHpLostBeforeOstyLate(
+    internal decimal RouteHpLoss(
         Creature target,
         decimal amount,
         ValueProp props,
         Creature dealer,
-        CardModel cardSource)
+        CardModel cardSource,
+        bool preview)
     {
         if (target != Owner || amount <= 0m || !props.IsPoweredAttack())
             return amount;
 
         RevenantSummonManager manager = RevenantSummonManager.For(Owner.Player);
+        if (preview)
+        {
+            // A hover can happen between interception and settlement of a real hit.
+            // Never enqueue, consume or replace the pending hit here.
+            foreach (Creature guard in GetDamageGuards(manager))
+            {
+                amount = RemainingAfter(guard, amount);
+                if (amount <= 0m)
+                    break;
+            }
+            return amount;
+        }
         if (!GetDamageGuards(manager).Any())
             return amount;
 
@@ -70,13 +83,12 @@ public sealed class RevenantSummonControllerPower : PowerModel
             if (!summon.IsAlive || remaining <= 0m)
                 continue;
 
-            bool absorbsWholeHit = summon.HasPower<BufferPower>()
-                || summon.HasPower<UndyingMarchPower>();
-            decimal damage = absorbsWholeHit ? remaining : decimal.Min(remaining, summon.CurrentHp);
+            decimal overflow = RemainingAfter(summon, remaining);
+            decimal damage = remaining - overflow;
             await NightMustStay.Core.Compatibility.Sts2BranchCompat.Damage(
                 new BlockingPlayerChoiceContext(), summon, damage, routedProps,
                 pending.Dealer, pending.CardSource);
-            remaining = absorbsWholeHit ? 0m : remaining - damage;
+            remaining = overflow;
         }
 
         if (remaining > 0m && Owner.IsAlive)
@@ -90,6 +102,10 @@ public sealed class RevenantSummonControllerPower : PowerModel
                 pending.CardSource);
         }
     }
+
+    private static decimal RemainingAfter(Creature guard, decimal amount) =>
+        guard.HasPower<BufferPower>() || guard.HasPower<UndyingMarchPower>()
+            ? 0m : decimal.Max(0m, amount - guard.CurrentHp);
 
     private IEnumerable<Creature> GetDamageGuards(RevenantSummonManager manager)
     {

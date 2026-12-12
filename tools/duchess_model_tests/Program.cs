@@ -192,6 +192,11 @@ if (args.Contains("--guardian-november-only"))
     Console.WriteLine("PASS: nine Guardian cards base/upgraded damage, draw, debuffs and Exhaust.");
     return 0;
 }
+if (args.Contains("--architect-only"))
+{
+    WylderDialogueRegression.Run(architectOnly: true);
+    return 0;
+}
 if (args.Contains("--revenant-routing-only"))
 {
     RevenantRoutingRegression.Run();

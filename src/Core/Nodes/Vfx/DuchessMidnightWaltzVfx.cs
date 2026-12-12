@@ -6,7 +6,6 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.TestSupport;
 
 namespace NightMustStay.Core.Nodes.Vfx;
@@ -27,7 +26,7 @@ public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
         _phase = impact ? Phase.Impact : Phase.Prelude;
         _focus = focus;
         _ground = focus + new Vector2(0, 85);
-        _age = Mathf.Clamp(progress, 0f, 1f) * (impact ? 0.7f : NGrandFinaleVfx.totalAnticipationDuration);
+        _age = Mathf.Clamp(progress, 0f, 1f) * (impact ? 0.7f : FinaleAnticipationDuration);
         QueueRedraw();
     }
 
@@ -47,7 +46,7 @@ public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
             ZIndex = 26,
         });
 
-        await Cmd.Wait(NGrandFinaleVfx.totalAnticipationDuration, false);
+        await Cmd.Wait(FinaleAnticipationDuration, false);
         if (GodotObject.IsInstanceValid(container) && container.IsInsideTree())
             MegaCrit.Sts2.Core.Nodes.NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Short, -1f);
     }
@@ -73,7 +72,7 @@ public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
         if (_manual) return;
         _age += (float)delta;
         float lifetime = _phase == Phase.Prelude
-            ? NGrandFinaleVfx.totalAnticipationDuration + 0.12f
+            ? FinaleAnticipationDuration + 0.12f
             : 0.7f;
         if (_age >= lifetime)
         {
@@ -126,7 +125,7 @@ public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
 
     private void DrawPrelude()
     {
-        float t = _age / NGrandFinaleVfx.totalAnticipationDuration;
+        float t = _age / FinaleAnticipationDuration;
         float a = Ease(0, .18f, t) * (1 - Ease(.94f, 1.07f, t));
         float close = Ease(.78f, 1, t);
         float r = 127 + 45 * (1 - Ease(0, .74f, t)) - 28 * close;

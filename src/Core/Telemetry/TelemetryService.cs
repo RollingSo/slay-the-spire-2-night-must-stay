@@ -46,6 +46,7 @@ public static class TelemetryService
     private static readonly HashSet<string> _queuedRuns = new HashSet<string>();
 
     private static string _dataDir = "";
+    private static TelemetryStorage _storage;
     private static string _serverUrl = "";
     private static string _token = "";
     private static bool _enabled;
@@ -65,6 +66,7 @@ public static class TelemetryService
             // Keep ordinary configuration and retry queues in user data.
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             _dataDir = Path.Combine(appData, "SlayTheSpire2", "night_must_stay");
+            _storage = TelemetryStorage.Open(_dataDir);
             LoadConfig();
 
             if (!_enabled || string.IsNullOrEmpty(_serverUrl))
@@ -77,7 +79,8 @@ public static class TelemetryService
             Log.Info("[NMS] 数据上报已启用: " + _serverUrl, 2);
 
             // 启动时补传上次未发送成功的队列
-            _ = Task.Run(FlushPendingAsync);
+            if (SaveManager.Instance?.PrefsSave?.UploadData == true)
+                _ = Task.Run(FlushPendingAsync);
         }
         catch (Exception ex)
         {
@@ -87,15 +90,22 @@ public static class TelemetryService
 
     private static void LoadConfig()
     {
-        string cfgPath = Path.Combine(_dataDir, ConfigFileName);
         try
         {
             string configJson;
             string configSource;
-            if (File.Exists(cfgPath))
+            if (_storage.Exists(ConfigFileName))
             {
-                configJson = File.ReadAllText(cfgPath);
-                configSource = cfgPath;
+                configJson = _storage.Read(ConfigFileName);
+                configSource = _storage.IsNative ? "ModStorage/config.json" : "legacy/config.json";
+            }
+            else if (File.Exists(Path.Combine(_dataDir, ConfigFileName)))
+            {
+                configJson = File.ReadAllText(Path.Combine(_dataDir, ConfigFileName));
+                configSource = "legacy/config.json";
+                // The stable branch still uses the original file. Keep it intact.
+                try { _storage.Write(ConfigFileName, configJson); }
+                catch (IOException) { Log.Warn("[NMS] 配置迁移失败，本次仍使用旧配置", 2); }
             }
             else
             {
@@ -213,6 +223,9 @@ public static class TelemetryService
                 }
             }
 
+            string gameMode = run.GameMode.ToString();
+            bool isCustomGame = gameMode == "Custom" ||
+                typeof(SerializableRun).GetProperty("IsCustomGame")?.GetValue(run) is true;
             var payload = new
             {
                 source = "night-must-stay",
@@ -227,7 +240,11 @@ public static class TelemetryService
                 floor = run.FloorReached,
                 ascension = run.Ascension,
                 runTime = run.RunTime,
-                gameMode = run.GameMode.ToString(),
+                gameMode,
+                isCustomGame,
+                playerCount = team.Count,
+                isMultiplayer = team.Count > 1,
+                statsGroup = StatsGroup(gameMode, isCustomGame, team.Count),
                 // Anonymized(): 官方匿名化，去掉玩家名等个人信息
                 mapPointHistory = run.Anonymized().MapPointHistory,
                 acts = run.Acts,
@@ -268,15 +285,22 @@ public static class TelemetryService
         return "unknown";
     }
 
+    internal static string StatsGroup(string mode, bool custom, int players)
+    {
+        string category = custom ? "Custom" :
+            string.IsNullOrEmpty(mode) || int.TryParse(mode, out _) ? "Unknown" : mode;
+        string party = players switch { 1 => "Solo", > 1 => "Multiplayer", _ => "Unknown" };
+        return $"{category}/{party}";
+    }
+
     private static string WritePending(string json)
     {
         lock (_pendingLock)
         {
             try
             {
-                Directory.CreateDirectory(_dataDir);
                 // 清理过期的排队文件（防无限积压）
-                string[] existing = Directory.GetFiles(_dataDir, PendingPrefix + "*.json");
+                string[] existing = _storage.Pending().ToArray();
                 if (existing.Length >= MaxPendingFiles)
                 {
                     Array.Sort(existing);
@@ -285,8 +309,8 @@ public static class TelemetryService
                         TryDelete(existing[i]);
                     }
                 }
-                string file = Path.Combine(_dataDir, PendingPrefix + Guid.NewGuid().ToString("N") + ".json");
-                File.WriteAllText(file, json, Encoding.UTF8);
+                string file = PendingPrefix + Guid.NewGuid().ToString("N") + ".json";
+                _storage.Write(file, json);
                 return file;
             }
             catch (Exception ex)
@@ -301,12 +325,14 @@ public static class TelemetryService
     {
         try
         {
+            if (SaveManager.Instance?.PrefsSave?.UploadData != true)
+                return;
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
             if (!string.IsNullOrEmpty(_token))
             {
                 content.Headers.Add("X-Token", _token);
             }
-            HttpResponseMessage resp = await _http.PostAsync(_serverUrl, content);
+            using HttpResponseMessage resp = await _http.PostAsync(_serverUrl, content);
             if (resp.IsSuccessStatusCode)
             {
                 TryDelete(pendingFile);
@@ -327,12 +353,17 @@ public static class TelemetryService
     {
         try
         {
-            string[] files = Directory.GetFiles(_dataDir, PendingPrefix + "*.json");
+            // Drain pre-0.115 files in place, without copying them into two retry queues.
+            var files = _storage.Pending();
+            if (_storage.IsNative && Directory.Exists(_dataDir))
+                files = files.Concat(Directory.GetFiles(_dataDir, PendingPrefix + "*.json"));
             foreach (string file in files)
             {
                 try
                 {
-                    string json = File.ReadAllText(file, Encoding.UTF8);
+                    string json = Path.IsPathRooted(file) ? File.ReadAllText(file) : _storage.Read(file);
+                    if (string.IsNullOrWhiteSpace(json) || Encoding.UTF8.GetByteCount(json) > MaxPayloadBytes)
+                        continue;
                     SendAsync(file, json).GetAwaiter().GetResult();
                 }
                 catch (Exception ex)
@@ -351,16 +382,72 @@ public static class TelemetryService
     {
         try
         {
-            if (File.Exists(path))
-            {
+            if (path == null) return;
+            if (Path.IsPathRooted(path))
                 File.Delete(path);
-            }
+            else
+                _storage.Delete(path);
         }
         catch
         {
             // 删除失败不影响主流程
         }
     }
+}
+
+// Bind once so the stable build can run without referencing the beta-only type.
+internal sealed class TelemetryStorage
+{
+    internal bool IsNative { get; }
+    internal readonly Func<string, bool> Exists;
+    internal readonly Func<string, string> Read;
+    internal readonly Action<string, string> Write;
+    internal readonly Action<string> Delete;
+    private readonly Func<IReadOnlyList<string>> _list;
+
+    internal static TelemetryStorage Open(string directory)
+    {
+        Type type = typeof(ModManager).Assembly.GetType("MegaCrit.Sts2.Core.Modding.ModStorage");
+        object native = type?.GetMethod("For", new[] { typeof(string) })
+            .Invoke(null, new object[] { "NightMustStay" });
+        return new TelemetryStorage(directory, native);
+    }
+
+    internal TelemetryStorage(string directory, object native)
+    {
+        IsNative = native != null;
+        if (!IsNative)
+        {
+            Exists = name => File.Exists(Path.Combine(directory, name));
+            Read = name => File.ReadAllText(Path.Combine(directory, name));
+            Write = (name, text) =>
+            {
+                Directory.CreateDirectory(directory);
+                File.WriteAllText(Path.Combine(directory, name), text);
+            };
+            Delete = name => File.Delete(Path.Combine(directory, name));
+            _list = () => Directory.Exists(directory)
+                ? Directory.GetFiles(directory).Select(Path.GetFileName).ToArray() : Array.Empty<string>();
+            return;
+        }
+
+        T Bind<T>(string name, params Type[] args) where T : Delegate =>
+            native.GetType().GetMethod(name, args).CreateDelegate<T>(native);
+        Exists = Bind<Func<string, bool>>("Exists", typeof(string));
+        Read = Bind<Func<string, string>>("ReadText", typeof(string));
+        _list = Bind<Func<IReadOnlyList<string>>>("List");
+        var write = Bind<Func<string, string, bool>>("WriteText", typeof(string), typeof(string));
+        var delete = Bind<Func<string, bool>>("Delete", typeof(string));
+        Write = (name, text) =>
+        {
+            if (!write(name, text)) throw new IOException("ModStorage write failed.");
+        };
+        Delete = name => delete(name);
+    }
+
+    internal IEnumerable<string> Pending() => _list().Where(name =>
+        name.StartsWith("pending_", StringComparison.Ordinal) &&
+        name.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileName(name) == name);
 }
 
 [HarmonyPatch(typeof(RunHistoryUtilities), nameof(RunHistoryUtilities.CreateRunHistoryEntry))]

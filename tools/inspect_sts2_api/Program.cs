@@ -18,6 +18,23 @@ Assembly assembly = context.LoadFromAssemblyPath(assemblyPath);
 if (methodFilter == "patch-all")
 {
     Assembly mod = context.LoadFromAssemblyPath(Path.GetFullPath(args[4]));
+    // Resolve references even in rarely executed hooks (e.g. the Architect).
+    var failures = new List<Exception>();
+    int checkedMethods = 0;
+    foreach (Type model in mod.GetTypes())
+    {
+        foreach (var method in model.GetMethods(BindingFlags.Public | BindingFlags.NonPublic |
+                     BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        {
+            if (method.ContainsGenericParameters || method.GetMethodBody() == null) continue;
+            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); }
+            catch (Exception ex) { failures.Add(new InvalidOperationException($"Cannot bind {model.FullName}.{method.Name}", ex)); }
+            checkedMethods++;
+        }
+    }
+    if (failures.Count != 0) throw new AggregateException(failures);
+    Console.WriteLine($"PASS: bound {checkedMethods} non-generic methods against {assemblyPath}");
+    VerifyTelemetry(assembly, mod);
     Assembly harmonyAssembly = context.LoadFromAssemblyName(new AssemblyName("0Harmony"));
     Type harmonyType = harmonyAssembly.GetType("HarmonyLib.Harmony", true)!;
     string patchId = "night-must-stay.tests.full-branch-compatibility";
@@ -137,6 +154,59 @@ foreach (MethodInfo method in type
 }
 
 return 0;
+
+static void VerifyTelemetry(Assembly game, Assembly mod)
+{
+    const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+    var service = mod.GetType("NightMustStay.Core.Telemetry.TelemetryService", true)!;
+    var group = service.GetMethod("StatsGroup", BindingFlags.NonPublic | BindingFlags.Static)!;
+    foreach (string mode in new[] { "Standard", "Daily", "Blitz", "Dread" })
+    foreach (int count in new[] { 1, 2, 4 })
+    foreach (bool custom in new[] { false, true })
+    {
+        string expected = (custom ? "Custom" : mode) + (count == 1 ? "/Solo" : "/Multiplayer");
+        if (!Equals(group.Invoke(null, new object[] { mode, custom, count }), expected))
+            throw new InvalidOperationException("Wrong telemetry group: " + expected);
+    }
+
+    // Exercise the real game storage implementation with an isolated data root.
+    // Never initialize the uploader or access a player's account folder.
+    var root = Directory.CreateTempSubdirectory("nms-storage-");
+    try
+    {
+        var nativeType = game.GetType("MegaCrit.Sts2.Core.Modding.ModStorage");
+        object? native = null;
+        if (nativeType != null)
+        {
+            // The public factory and outer constructor call Godot ProjectSettings,
+            // which is unavailable in a standalone .NET process. Supply the same
+            // root as the scratch-storage constructor, without engine paths.
+            var rootType = nativeType.GetNestedType("ModRoot", BindingFlags.NonPublic)!;
+            object isolated = Activator.CreateInstance(rootType, true)!;
+            rootType.GetField("modId", flags)!.SetValue(isolated, "NightMustStay");
+            rootType.GetField("modFolder", flags)!.SetValue(isolated, root.FullName);
+            rootType.GetField("rootDir", flags)!.SetValue(isolated, root.FullName);
+            rootType.GetField("pathsToHide", flags)!.SetValue(isolated, Array.Empty<(string, string)>());
+            native = Activator.CreateInstance(nativeType, flags, null,
+                new object[] { isolated, root.FullName }, null);
+        }
+        var type = mod.GetType("NightMustStay.Core.Telemetry.TelemetryStorage", true)!;
+        object store = Activator.CreateInstance(type, flags, null, new object?[] { root.FullName, native }, null)!;
+        T Field<T>(string name) => (T)type.GetField(name, flags)!.GetValue(store)!;
+        string[] Pending() => ((IEnumerable<string>)type.GetMethod("Pending", flags)!.Invoke(store, null)!).ToArray();
+        const string file = "pending_test.json";
+        var write = Field<Action<string, string>>("Write");
+        write("config.json", "{}");
+        write(file, "战局");
+        if (!Field<Func<string, bool>>("Exists")(file) || Field<Func<string, string>>("Read")(file) != "战局"
+            || !Pending().SequenceEqual(new[] { file }))
+            throw new InvalidOperationException("Failed telemetry queue round trip");
+        Field<Action<string>>("Delete")(file);
+        if (Pending().Length != 0) throw new InvalidOperationException("Telemetry queue deletion failed");
+        Console.WriteLine($"PASS: run groups and {nativeType?.Name ?? "legacy"} storage");
+    }
+    finally { root.Delete(true); }
+}
 
 internal sealed class InspectionLoadContext(string assemblyDirectory, string? fallbackDirectory)
     : AssemblyLoadContext(isCollectible: true), IDisposable

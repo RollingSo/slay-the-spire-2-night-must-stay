@@ -6,6 +6,16 @@ namespace NightMustStay.Core.Nodes.Vfx;
 /// <summary>Deterministic drawing primitives. Each attack owns its silhouette and timing.</summary>
 public abstract partial class CombatVfxCanvas : Node2D
 {
+    // 0.115 changed this field from static readonly to const. A direct ldsfld
+    // compiled on stable fails on beta. Resolve the runtime value once.
+    protected static float FinaleAnticipationDuration => FinaleTiming.Duration;
+
+    private static class FinaleTiming
+    {
+        internal static readonly float Duration = (float)typeof(MegaCrit.Sts2.Core.Nodes.Vfx.NGrandFinaleVfx)
+            .GetField("totalAnticipationDuration")!.GetValue(null)!;
+    }
+
     // Godot copies polygon data into its draw command synchronously. Per-instance
     // scratch arrays can therefore be reused without changing submitted geometry.
     private readonly Vector2[] _triangle = new Vector2[3];

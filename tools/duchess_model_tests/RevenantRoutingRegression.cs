@@ -25,6 +25,8 @@ internal static class RevenantRoutingRegression
             && method.GetParameters()[2].ParameterType == typeof(decimal));
         harmony.Patch(damage, prefix: new HarmonyMethod(typeof(RevenantRoutingRegression), nameof(CaptureDamage)));
         harmony.CreateClassProcessor(typeof(NightMustStay.Core.Patches.RevenantDieForYouPatch)).Patch();
+        harmony.CreateClassProcessor(typeof(NightMustStay.Core.Patches.RevenantLegacyRoutingPatch)).Patch();
+        harmony.CreateClassProcessor(typeof(NightMustStay.Core.Patches.RevenantTimedRoutingPatch)).Patch();
         try
         {
             if (!ModelDb.Contains(typeof(Osty)))
@@ -70,6 +72,15 @@ internal static class RevenantRoutingRegression
         var controller = (RevenantSummonControllerPower)ModelDb.Power<RevenantSummonControllerPower>().ToMutable();
         typeof(PowerModel).GetProperty("Owner")!.SetValue(controller, owner);
         ((List<PowerModel>)AccessTools.Field(typeof(Creature), "_powers").GetValue(owner)!).Add(controller);
+        var hook = typeof(AbstractModel).GetMethod("ModifyHpLostBeforeOstyLate")!;
+        var parameters = hook.GetParameters();
+        decimal Route(Creature target, decimal amount, ValueProp props, string timing = "None")
+        {
+            object?[] arguments = parameters.Length == 5
+                ? new object?[] { target, amount, props, null, null }
+                : new object?[] { target, amount, props, null, null, Enum.Parse(parameters[5].ParameterType, timing) };
+            return (decimal)hook.Invoke(controller, arguments)!;
+        }
         if (buffer)
         {
             var power = ModelDb.Power<BufferPower>().ToMutable();
@@ -90,18 +101,29 @@ internal static class RevenantRoutingRegression
             typeof(PowerModel).GetProperty("Owner")!.SetValue(allyGuard, allyOsty);
             if (allyGuard.ModifyUnblockedDamageTarget(allyOwner, incoming, ValueProp.Move, null!) != allyOsty
                 || allyGuard.ModifyUnblockedDamageTarget(owner, incoming, ValueProp.Move, null!) != owner
-                || controller.ModifyHpLostBeforeOstyLate(allyOwner, incoming, ValueProp.Move, null!, null!) != incoming)
+                || Route(allyOwner, incoming, ValueProp.Move) != incoming)
                 throw new Exception("Another player's native Osty routing must remain independent.");
             Hits.Clear();
-            decimal result = controller.ModifyHpLostBeforeOstyLate(owner, incoming, ValueProp.Move, null!, null!);
+            if (parameters.Length == 6)
+            {
+                decimal overflow = expected.Length == 0 ? incoming : expected.Where(hit => hit.Name == "player").Sum(hit => hit.Amount);
+                if (Route(owner, incoming, ValueProp.Move, "Immediate") != overflow ||
+                    Route(owner, incoming, ValueProp.Unpowered, "Poison") != incoming)
+                    throw new Exception("Preview overflow or non-attack damage mismatch.");
+                controller.AfterModifyingHpLostBeforeOsty().GetAwaiter().GetResult();
+                if (Hits.Count != 0) throw new Exception("Preview queued real damage.");
+            }
+            decimal result = Route(owner, incoming, ValueProp.Move);
+            if (parameters.Length == 6)
+                Route(owner, incoming + 5, ValueProp.Move, "Immediate");
             bool protectedBySummon = necroHp > 0 || familyHp > 0 || osty is { IsAlive: true };
             if (result != (protectedBySummon ? 0 : incoming)) throw new Exception("Initial routing interception is incorrect.");
             controller.AfterModifyingHpLostBeforeOsty().GetAwaiter().GetResult();
             var actual = Hits.Select(hit => (hit.Target == necro ? "necro" : hit.Target == family ? "family" : hit.Target == osty ? "osty" : "player", hit.Amount)).ToArray();
             if (!actual.SequenceEqual(expected)) throw new Exception($"Unexpected damage route: {string.Join(", ", actual)}.");
             Hits.Clear();
-            if (controller.ModifyHpLostBeforeOstyLate(owner, incoming, ValueProp.Unpowered, null!, null!) != incoming
-                || controller.ModifyHpLostBeforeOstyLate(necro, incoming, ValueProp.Move, null!, null!) != incoming)
+            if (Route(owner, incoming, ValueProp.Unpowered) != incoming
+                || Route(necro, incoming, ValueProp.Move) != incoming)
                 throw new Exception("Non-attack and directly targeted summon damage must not be rerouted.");
             controller.AfterModifyingHpLostBeforeOsty().GetAwaiter().GetResult();
             if (Hits.Count != 0) throw new Exception("Routing must consume the pending hit exactly once.");
