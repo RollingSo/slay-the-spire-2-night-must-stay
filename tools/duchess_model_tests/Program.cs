@@ -1933,12 +1933,11 @@ foreach (bool upgradedSlicer in new[] { false, true })
 {
     var redrawnSlicer = (DuchessCarianSlicer)ModelDb.Card<DuchessCarianSlicer>().ToMutable();
     if (upgradedSlicer) redrawnSlicer.UpgradeInternal();
-    var drawOwner = (Player)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Player));
+    var drawOwner = TrackingArrowRegression.MakePlayer();
     typeof(Player).GetField("<Creature>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!
         .SetValue(drawOwner, new Creature(drawOwner, 70, 70));
-    var handFixture = new CardPile(PileType.Hand);
-    typeof(Player).GetField("_runPiles", BindingFlags.Instance | BindingFlags.NonPublic)!
-        .SetValue(drawOwner, new[] { handFixture });
+    var handFixture = CardPile.Get(PileType.Hand, drawOwner)
+        ?? throw new Exception("The redraw fixture must have a combat hand.");
     redrawnSlicer.Owner = drawOwner;
     handFixture.AddInternal(redrawnSlicer, silent: true);
     var slicerPlay = (CardPlay)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(CardPlay));

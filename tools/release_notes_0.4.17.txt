@@ -1,0 +1,19 @@
+[h1]0.4.17｜跨版本兼容与战斗特效更新[/h1]
+
+- 修复复仇者召唤物代替玩家承受伤害的结算，并修正伤害预览。
+- 修复五名渡夜者与建筑师的对话。
+- 重做「天坠」「午夜圆舞曲」和「终结黑夜」的战斗特效，并修正女爵和追踪者的特效在不同游戏分支上的兼容问题。
+- 优化女爵怀表界面的资源加载。
+- 统一四种语言中的卡牌、药水、遗物和能力术语。
+- 在支持 ModStorage 的游戏版本中，用它保存战局统计配置和待上传记录。统计现在区分游戏模式、单人和联机。
+- 兼容游戏正式版 v0.111.1 和 Public Beta v0.115.0。
+
+[h1]0.4.17 | Branch Compatibility and Combat VFX[/h1]
+
+- Fixed Revenant's summons taking damage on the player's behalf and corrected the damage preview.
+- Fixed Architect dialogue for all five Nightfarers.
+- Reworked the combat effects for Heavenfall, Midnight Waltz, and End the Night. Fixed Duchess and Wylder VFX compatibility across game branches.
+- Improved asset loading for Duchess's pocketwatch UI.
+- Standardized terminology for cards, potions, relics, and powers across all four languages.
+- On game versions that support ModStorage, the mod now uses it for run statistics settings and pending uploads. Run statistics now distinguish game modes, solo play, and multiplayer.
+- Compatible with game version v0.111.1 on the stable branch and v0.115.0 on Public Beta.
