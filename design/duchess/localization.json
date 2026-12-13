@@ -472,14 +472,14 @@
       "レディ"
     ],
     "DUCHESS.banter.alive.endTurnPing": [
-      "准备好了就请行动。",
-      "Please act when you are ready.",
-      "準備ができたら、お願いします。"
+      "节拍正好，各位可以准备动手了。",
+      "The cadence is right. Prepare to strike, everyone.",
+      "今が良い頃合いです。皆さん、仕掛ける準備を。"
     ],
     "DUCHESS.banter.dead.endTurnPing": [
-      "请继续……不要为我停下。",
-      "Please... do not stop for me.",
-      "どうか……私に構わず進んでください。"
+      "抱歉……接下来的路，就拜托各位了……",
+      "Forgive me... I must leave the rest of the road to you all...",
+      "申し訳ありません……この先は、皆さんにお任せします……"
     ],
     "DUCHESS.pronounObject": [
       "她",
@@ -507,29 +507,29 @@
       "レディのカード"
     ],
     "DUCHESS.cardsModifierDescription": [
-      "女爵的卡牌。",
-      "Cards for the Duchess.",
-      "レディのカード。"
+      "女爵的卡牌现在会出现在奖励和商店中。",
+      "Duchess's cards now appear in rewards and shops.",
+      "報酬やショップにレディのカードが出現するようになる。"
     ],
     "DUCHESS.description": [
-      "拨动怀表的时刻，以闪避与反应穿行于牌堆，在精准的节拍中给予致命一击。",
-      "She turns the hands of her pocketwatch, weaving Dodge and Reaction through her deck before striking at the perfect Moment.",
-      "懐中時計の時刻を操り、回避とリアクションで山札を巡り、完璧な瞬間に致命の一撃を放つ。"
+      "身兼义贼与圆桌女巫之责的隐秘旅人。\n拨动怀表丈量时刻，以隐匿、闪避与反应在刀锋间从容起舞。",
+      "A veiled traveler bearing the duties of both noble thief and priestess of the Roundtable Hold.\nTurns her pocketwatch to measure each Moment, dancing through blades with Stealth, Dodge, and Reaction.",
+      "義賊にして円卓の巫女の責務を負う、秘められし旅人。\n懐中時計を操って刻を測り、隠密と回避、反応で刃の狭間を優雅に舞う。"
     ],
     "DUCHESS.aromaPrinciple": [
-      "[sine]如果这能帮助各位，我愿意一试。[/sine]",
-      "[sine]If it will help everyone, I am willing to try.[/sine]",
-      "[sine]皆さんの助けになるのなら、試してみましょう。[/sine]"
+      "[sine]我不会舍弃任何一边……正因如此，才必须迎来黎明……[/sine]",
+      "[sine]I will abandon neither side... That is precisely why we must reach the dawn...[/sine]",
+      "[sine]どちらも捨てるつもりはありません……だからこそ、夜明けを迎えなければならないのです……[/sine]"
     ],
     "DUCHESS.eventDeathPrevention": [
-      "还有人在等我。我不能停在这里。",
-      "Someone is still waiting. I cannot stop here.",
-      "まだ、待っている人がいます。ここで終わるわけにはいきません。"
+      "我答应过会回去的，还不能停在这里。",
+      "I promised I would return. I cannot stop here.",
+      "戻ると約束しました。まだ、ここで止まるわけにはいきません。"
     ],
     "DUCHESS.goldMonologue": [
-      "[sine]足够准备下一段路了。也该为各位留一些。[/sine]",
-      "[sine]Enough for the road ahead. I should set some aside for the others.[/sine]",
-      "[sine]これで次の旅支度ができます。皆さんの分も残しておきましょう。[/sine]"
+      "[sine]足够大家整备下一段路了，或许也能顺手修一修这只旧怀表……[/sine]",
+      "[sine]Enough to outfit everyone for the stretch ahead—and perhaps mend this old pocketwatch as well...[/sine]",
+      "[sine]これで皆さんの次の旅支度が整えられます。ついでに、この古い懐中時計も直せるかもしれませんね……[/sine]"
     ]
   },
   "card_library": {
@@ -541,49 +541,49 @@
   },
   "ancients": {
     "NEOW.talk.DUCHESS.0-0.ancient": [
-      "……又一位……藏起面容的旅人……",
-      "...another traveler...hiding her face...",
-      "……またひとり……顔を隠す旅人……"
+      "[sine]...戴着面具的.. 旅人...\n..你听见.. 怀表里的.. 回响了么...？[/sine]",
+      "[sine]...masked.. traveler...\n..do you hear.. the echo.. inside your pocketwatch...?[/sine]",
+      "[sine]……仮面を纏う……旅人よ……\n……懐中時計の奥に響く……残響が聞こえるか……？[/sine]"
     ],
     "NEOW.talk.DUCHESS.0-0.next": [
       "回应",
-      "Answer",
-      "答える"
+      "Respond",
+      "応える"
     ],
     "NEOW.talk.DUCHESS.0-1.char": [
-      "面具并不是为了躲开这条路。请让我继续。",
-      "The mask is not meant to hide from this road. Please let me continue.",
-      "この仮面は、道から逃れるためのものではありません。どうか、先へ。"
+      "听见了。既然您赐予了我重新出发的机会，请让我继续往前走吧。",
+      "I hear it. Since you have granted me another chance to set forth, please let me press on.",
+      "ええ、聞こえています。再び歩み出す機会をくださったのなら、どうか先へ進ませてください。"
     ],
     "NEOW.talk.DUCHESS.1-0r.ancient": [
-      "……又一位……藏起面容的旅人……",
-      "...another traveler...hiding her face...",
-      "……またひとり……顔を隠す旅人……"
+      "[sine]...指针.. 又回到了.. 原点...\n..你还是.. 没能留住.. 这一瞬...[/sine]",
+      "[sine]...the hands.. have returned.. to the start...\n..you could not.. hold on to.. that moment...[/sine]",
+      "[sine]……針は……再び原点へ戻った……\n……お前はその一瞬を……留めることができなかったな……[/sine]"
     ],
     "NEOW.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "NEOW.talk.DUCHESS.1-1r.char": [
-      "面具并不是为了躲开这条路。请让我继续。",
-      "The mask is not meant to hide from this road. Please let me continue.",
-      "この仮面は、道から逃れるためのものではありません。どうか、先へ。"
+      "这一次是我大意了。不过既然还有下一次，我会做好更充分的准备。",
+      "I was careless this time. Yet if there is another chance, I will prepare far more thoroughly.",
+      "今回は私の油断でした。ですが次があるのなら、今度こそ万全の備えを整えて臨みます。"
     ],
     "NEOW.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "[sine]...你一边.. 守着.. 厅堂的誓约...\n..一边又.. 牵挂着.. 某个.. 独行的影子...[/sine]",
+      "[sine]...with one hand.. you keep.. the Hold's vow...\n..while your heart.. still lingers.. on a certain.. solitary shadow...[/sine]",
+      "[sine]……お前は一方で……円卓の誓いを守り……\n……もう一方で……独り歩む影を……案じているな……[/sine]"
     ],
     "NEOW.talk.DUCHESS.2-0r.next": [
       "回应",
-      "Answer",
-      "答える"
+      "Respond",
+      "応える"
     ],
     "NEOW.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "我不会舍弃任何一边。正因如此，才需要借重您的力量。",
+      "I will abandon neither side. That is precisely why I must ask for your strength.",
+      "私はどちらも捨てるつもりはありません。だからこそ、あなたのお力が必要なのです。"
     ],
     "NEOW.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -591,54 +591,54 @@
       "続ける"
     ],
     "NEOW.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "[sine]...贪心.. 又温柔的.. 旅人...\n..去吧.. 毁掉.. [red][jitter]建筑师[/jitter][/red]...[/sine]",
+      "[sine]...greedy.. yet gentle.. traveler...\n..go.. destroy.. [red][jitter]The Architect[/jitter][/red]...[/sine]",
+      "[sine]……欲張りで……優しい……旅人よ……\n……行くがいい……[red][jitter]アーキテクト[/jitter][/red]を滅ぼせ……[/sine]"
     ],
     "DARV.talk.DUCHESS.0-0.ancient": [
-      "小刀、怀表、精巧的玩意儿！来看看，你会喜欢的！",
-      "Knives, watches, clever little things! Come look—you'll like these!",
-      "小刀に時計、洒落た品々だ！見ていけ、気に入るぞ！"
+      "哎呀，好精致的怀表和短刀！女士，你的眼光肯定毒得很，快来看看我这堆宝贝，随便挑一件！",
+      "My, what an exquisite pocketwatch and dagger! A lady like you must have a razor-sharp eye—come browse my pile of treasures and take your pick!",
+      "おっ、ずいぶん精巧な懐中時計と短剣だな！ お嬢さん、あんた目が肥えてそうじゃねぇか。ほら、オレの宝の山から好きなモンを選んでいきな！"
     ],
     "DARV.talk.DUCHESS.0-0.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "查看收藏",
+      "Browse the collection",
+      "収集品を見る"
     ],
     "DARV.talk.DUCHESS.0-1.char": [
-      "请让我看看那些轻便的物件。路上还有人需要我的帮助。",
-      "May I see the lighter pieces? There are others who will need my help on the road.",
-      "軽い品を見せていただけますか。道中では、皆さんを助けなければ。"
+      "谢谢你的款待。若能挑到些轻便的物件，路上会方便很多。",
+      "Thank you for your hospitality. Something light and nimble would be most helpful on the road.",
+      "ご親切にありがとうございます。軽くて扱いやすい品があれば、道中ずいぶん助かります。"
     ],
     "DARV.talk.DUCHESS.1-0r.ancient": [
-      "小刀、怀表、精巧的玩意儿！来看看，你会喜欢的！",
-      "Knives, watches, clever little things! Come look—you'll like these!",
-      "小刀に時計、洒落た品々だ！見ていけ、気に入るぞ！"
+      "女爵又来逛啦！上回挑的小玩意儿还顺手不？我今儿又翻出些亮晶晶的齿轮和旧饰品呢！",
+      "The Duchess is back for another look! Did that little trinket from last time serve you well? I dug up some shiny gears and old ornaments today!",
+      "レディがまた寄ってくれたな！ この前選んでいった小道具は使いやすかったかい？ 今日もピカピカの歯車や古い装飾品を見つけてきたぜ！"
     ],
     "DARV.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "DARV.talk.DUCHESS.1-1r.char": [
-      "请让我看看那些轻便的物件。路上还有人需要我的帮助。",
-      "May I see the lighter pieces? There are others who will need my help on the road.",
-      "軽い品を見せていただけますか。道中では、皆さんを助けなければ。"
+      "帮了大忙，多谢你费心留着。让我看看今天有哪些合适的吧。",
+      "It helped immensely—thank you for setting these aside. Let me see what suits today's journey.",
+      "とても役に立ちました。わざわざ取っておいてくださったのですね。今日も合いそうなものを見せてください。"
     ],
     "DARV.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "对了，我前阵子捡到一只银耳环，只剩单边儿了……本来想自己收着，可不知怎的总觉得和你这只怀表挺配的！",
+      "Oh, I found a silver earring not long ago—just the one, mind you... Meant to keep it for myself, but somehow it looked like a perfect match for that pocketwatch of yours!",
+      "そうだ、こないだ銀の耳飾りを拾ったんだが、片方しかなくてさ……自分で持っとこうかと思ったんだが、なんだかあんたの懐中時計によく似合いそうな気がしてな！"
     ],
     "DARV.talk.DUCHESS.2-0r.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "凝视耳环",
+      "Examine the earring",
+      "耳飾りを見つめる"
     ],
     "DARV.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "[i][font_size=22]女爵的指尖在耳环边缘轻轻停了一瞬，随即轻声道谢，将它妥帖收好。[/font_size][/i]",
+      "[i][font_size=22]The Duchess's fingertips pause for a fleeting moment along the earring's edge before she offers a quiet word of thanks and puts it safely away.[/font_size][/i]",
+      "[i][font_size=22]レディの指先が耳飾りの縁で一瞬だけ止まり、彼女は静かに礼を述べると、それを大切にしまい込んだ。[/font_size][/i]"
     ],
     "DARV.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -646,54 +646,54 @@
       "続ける"
     ],
     "DARV.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "好耶！我就知道没送错人！快带走吧，可别让建筑师给抢去咯！",
+      "Ha! Knew I gave it to the right person! Go on, take it—and don't let The Architect get his hands on it!",
+      "やったぜ！ やっぱり渡す相手は間違ってなかったな！ さあ持っていきな、アーキテクトに奪われねぇようにな！"
     ],
     "NONUPEIPE.talk.DUCHESS.0-0.ancient": [
-      "优雅的来客，你想用这份力量守住什么？",
-      "Graceful visitor, what would you preserve with this power?",
-      "優雅なる客人よ。この力で何を守る？"
+      "哦呀！总算来了位懂得仪态的访客！这身裁剪、这副面具，还有举手投足间的分寸……仆人们，快倒茶！",
+      "Oh my! At last, a visitor who understands grace! That tailoring, that mask, that effortless poise... Servants, pour the tea at once!",
+      "あらまあ！ やっと作法を心得た客人が来たわ！ その仕立て、その仮面、そして優雅な身のこなし……召使いたち、すぐにお茶を淹れなさい！"
     ],
     "NONUPEIPE.talk.DUCHESS.0-0.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "致意",
+      "Greet",
+      "一礼する"
     ],
     "NONUPEIPE.talk.DUCHESS.0-1.char": [
-      "守住选择的余地。为我自己，也为同行的人。",
-      "The chance to choose. For myself, and for those who travel with me.",
-      "選べる余地を。私自身のためにも、共に歩く人のためにも。"
+      "承蒙您的夸奖。只是前路紧迫，恐怕无法久留喝茶，还请见谅。",
+      "You are far too generous. Regrettably, the road ahead presses upon me, so I must decline lingering for tea.",
+      "過分なお言葉、恐縮です。ですが先を急ぐ身ゆえ、お茶をいただく余裕がございません。どうかご容赦ください。"
     ],
     "NONUPEIPE.talk.DUCHESS.1-0r.ancient": [
-      "优雅的来客，你想用这份力量守住什么？",
-      "Graceful visitor, what would you preserve with this power?",
-      "優雅なる客人よ。この力で何を守る？"
+      "亲爱的女爵，怎么又风尘仆仆地回来了？衣襟都有些褶皱了，过来让我替你整理一下吧。",
+      "Dear Duchess, back again covered in travel dust? Your lapel is creased—come here, let me straighten it for you.",
+      "親愛なるレディ、どうしてまた旅の埃を被って戻ってきたの？ 襟元も少し乱れているわ。こちらへいらっしゃい、直してあげる。"
     ],
     "NONUPEIPE.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "NONUPEIPE.talk.DUCHESS.1-1r.char": [
-      "守住选择的余地。为我自己，也为同行的人。",
-      "The chance to choose. For myself, and for those who travel with me.",
-      "選べる余地を。私自身のためにも、共に歩く人のためにも。"
+      "多谢您的细心。在各位面前，我也希望能尽量保持从容。",
+      "Thank you for your thoughtfulness. Before everyone, I do wish to remain as composed as I can.",
+      "お心遣いありがとうございます。皆さんの前では、私もできる限り落ち着いた姿でいたいものです。"
     ],
     "NONUPEIPE.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "你身上有种奇妙的气质……既像坐镇大局的女巫，又像随时能遁入夜色的窃贼。究竟哪一面才是真正的你？",
+      "You carry a fascinating air... half a priestess presiding over a grand hall, half a thief ready to vanish into the night. Which side is the real you?",
+      "あなたって不思議な気配を纏っているわね……大局を見守る巫女のようでもあり、いつでも闇へ溶け込める盗賊のようでもある。どちらが本当のあなたなの？"
     ],
     "NONUPEIPE.talk.DUCHESS.2-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "NONUPEIPE.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "两面都是。厅堂的职责我不会放下，但心里也有必须护住的人。",
+      "Both. I will not set aside my duty to the Hold, yet there is also someone in my heart I must protect.",
+      "どちらも私です。円卓の責務を手放すことはできませんし、胸のうちには守らねばならない人もいますから。"
     ],
     "NONUPEIPE.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -701,54 +701,54 @@
       "続ける"
     ],
     "NONUPEIPE.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "多优雅的回答。穿戴上我的赐福吧，去替我们平息塔顶的疯狂。",
+      "What an elegant answer. Wear my blessing, and go quell the madness at the summit for us.",
+      "なんて優雅な答えかしら。さあ、私の祝福を纏って、塔の頂の狂気を鎮めてきなさい。"
     ],
     "OROBAS.talk.DUCHESS.0-0.ancient": [
-      "把那件旧物交来。我能让它再次焕发力量。",
-      "Give me that old keepsake. I can awaken its strength again.",
-      "その古い品を渡せ。再び力を宿してやろう。"
+      "滴答！滴答！！你身上有时间的声音！！还有亮亮的怀表和白色面具，你会变魔术吗！？",
+      "Tick-tock! Tick-tock!! You sound like time!! With a shiny pocketwatch and a white mask—can you do magic tricks!?",
+      "チクタク！ チクタク！！ お前から時間の音がする！！ キラキラの懐中時計に白い仮面、手品とかできるの！？"
     ],
     "OROBAS.talk.DUCHESS.0-0.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "微笑回应",
+      "Smile and answer",
+      "微笑んで答える"
     ],
     "OROBAS.talk.DUCHESS.0-1.char": [
-      "如果可以，请保留它原来的模样。那对我很重要。",
-      "If possible, please preserve its shape. That matters to me.",
-      "できれば、元の姿を残してください。私には大切なものですから。"
+      "算不上魔术，只是一点微不足道的伎俩。滴答声没有吵到你吧？",
+      "Hardly magic—just a few modest tricks. I hope the ticking isn't bothering you?",
+      "手品と呼べるほどのものではありませんよ、ささやかな仕掛けです。針の音、うるさくありませんか？"
     ],
     "OROBAS.talk.DUCHESS.1-0r.ancient": [
-      "把那件旧物交来。我能让它再次焕发力量。",
-      "Give me that old keepsake. I can awaken its strength again.",
-      "その古い品を渡せ。再び力を宿してやろう。"
+      "你走路好轻好轻！刚刚还站在这儿，一眨眼就到那边去了！！再表演一次给我看嘛！！",
+      "Your footsteps are so light! One blink you were standing here, and the next you're over there!! Do it again, show me again!!",
+      "足音がすごく軽いね！ さっきまでここにいたのに、瞬きしたらあっちに行ってる！！ もう一回見せてよ！！"
     ],
     "OROBAS.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "OROBAS.talk.DUCHESS.1-1r.char": [
-      "如果可以，请保留它原来的模样。那对我很重要。",
-      "If possible, please preserve its shape. That matters to me.",
-      "できれば、元の姿を残してください。私には大切なものですから。"
+      "等这趟旅程平安结束之后，若还有机会，我很乐意慢慢变给你看。",
+      "Once this journey ends safely, if we have the chance, I would be glad to show you at leisure.",
+      "この旅が無事に終わって、また機会があれば……そのときはゆっくりお見せしますね。"
     ],
     "OROBAS.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "你口袋里藏着没寄出去的信呀，折了又折，纸都皱了！为什么不直接去见他呢！？",
+      "You're hiding unsent letters in your pocket, folded over and over till the paper's all wrinkled! Why don't you just go see him!?",
+      "ポケットに出してない手紙を隠してるね！ 何回も折り直して、紙がくしゃくしゃだよ！ どうして直接会いに行かないの！？"
     ],
     "OROBAS.talk.DUCHESS.2-0r.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "轻声回答",
+      "Answer softly",
+      "静かに答える"
     ],
     "OROBAS.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "……因为有些话，还是等到黎明真正到来时再亲口告诉他比较好。",
+      "...Because some words are best spoken in person, once the dawn truly arrives.",
+      "……本当の意味で夜明けが訪れたときに、直接伝えた方がいい言葉もあるのです。"
     ],
     "OROBAS.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -756,54 +756,54 @@
       "続ける"
     ],
     "OROBAS.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "哦！！那带上这个亮闪闪的！让黎明快点来，快点来！！",
+      "Oh!! Then take this shiny thing! Make the dawn come fast, come fast!!",
+      "そっか！！ じゃあこのキラキラしたのを持っていって！ 夜明けが早く来ますように、早く来ますように！！"
     ],
     "PAEL.talk.DUCHESS.0-0.ancient": [
-      "闭上眼吧。在梦里，你不必再为任何人操心。",
-      "Close your eyes. In dreams, no one needs you to worry for them.",
-      "目を閉じて。夢の中なら、誰の心配もしなくていい。"
+      "[thinky_dots]你总是替所有人安排好退路，却唯独忘了给自己留一点休息的时间……\n拿走我的一部分吧，哪怕稍微闭一会儿眼也好……[/thinky_dots]",
+      "[thinky_dots]You always plan a way out for everyone else, yet forget to leave even a moment of rest for yourself...\nTake a piece of me... even closing your eyes for a little while would do...[/thinky_dots]",
+      "[thinky_dots]君はいつも皆の退路を整えるのに、自分の休む時間だけは忘れてしまうんだね……\n私の一部を持っていって、少しだけでも目を閉じたらどうだい……[/thinky_dots]"
     ],
     "PAEL.talk.DUCHESS.0-0.next": [
       "回应",
-      "Answer",
-      "答える"
+      "Respond",
+      "応える"
     ],
     "PAEL.talk.DUCHESS.0-1.char": [
-      "听起来很温柔。可我还不能把醒来的事交给别人。",
-      "That sounds kind. But I cannot leave the waking to someone else.",
-      "優しいお誘いですね。けれど、目覚めることまで人任せにはできません。"
+      "谢谢你的温柔。可现在还有人在等前方的消息，我不能先睡下。",
+      "Thank you for your gentleness. Yet others are still waiting for word from ahead—I cannot sleep first.",
+      "お優しいのですね、ありがとうございます。けれど今、先の知らせを待っている方々がいますので、先に眠るわけにはいかないのです。"
     ],
     "PAEL.talk.DUCHESS.1-0r.ancient": [
-      "闭上眼吧。在梦里，你不必再为任何人操心。",
-      "Close your eyes. In dreams, no one needs you to worry for them.",
-      "目を閉じて。夢の中なら、誰の心配もしなくていい。"
+      "[thinky_dots]怀表的指针一直在转，你不觉得累吗……\n在梦里，时间是静止的，也没有人会离开……[/thinky_dots]",
+      "[thinky_dots]The hands of your watch never stop turning... don't you grow weary...?\nIn dreams, time stands still, and no one ever leaves...[/thinky_dots]",
+      "[thinky_dots]懐中時計の針は止まらずに回り続けている、疲れないかい……\n夢の中なら時は止まったまま、誰も去っていくことはないのに……[/thinky_dots]"
     ],
     "PAEL.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "PAEL.talk.DUCHESS.1-1r.char": [
-      "听起来很温柔。可我还不能把醒来的事交给别人。",
-      "That sounds kind. But I cannot leave the waking to someone else.",
-      "優しいお誘いですね。けれど、目覚めることまで人任せにはできません。"
+      "听起来确实很温柔。但如果时间停住了，我们也就永远等不到天亮了。",
+      "That does sound gentle. Yet if time stood still, we would never see the dawn.",
+      "とても穏やかなお話ですね。ですが時が止まってしまえば、私たちは永遠に夜明けを迎えることができません。"
     ],
     "PAEL.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "[thinky_dots]你心里藏着一场不愿面对的告别……\n我懂这种滋味……我们总是留不住最想留住的家人……[/thinky_dots]",
+      "[thinky_dots]You hide a farewell in your heart that you do not want to face...\nI know that ache... we can never hold on to the family we long to keep...[/thinky_dots]",
+      "[thinky_dots]君の胸の奥には、向き合いたくない別れが隠れている……\nその気持ちは分かるよ……私たちはいつも、一番引き留めたい家族を留められないんだ……[/thinky_dots]"
     ],
     "PAEL.talk.DUCHESS.2-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "PAEL.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "所以我才更要往前走。只要还没到终点，就仍有改写结局的余地。",
+      "That is all the more reason I must press forward. Until we reach the end, there is still room to rewrite the outcome.",
+      "だからこそ、私は進み続けなければならないのです。終着点に辿り着くまでは、まだ結末を変える余地があるはずですから。"
     ],
     "PAEL.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -811,54 +811,54 @@
       "続ける"
     ],
     "PAEL.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "[thinky_dots]温柔又固执的旅人……去吧，祝你迎来想要的黎明……zZZzz……[/thinky_dots]",
+      "[thinky_dots]Gentle, stubborn traveler... Go on, then. May you find the dawn you seek... zZZzz...[/thinky_dots]",
+      "[thinky_dots]優しくて頑固な旅人よ……行きなさい、望む夜明けが訪れますように……zZZzz……[/thinky_dots]"
     ],
     "TANX.talk.DUCHESS.0-0.ancient": [
-      "坐下！先吃饱，才有力气继续赶路！",
-      "Sit down! Fill your belly before the next stretch!",
-      "座れ！先に腹を満たせ、旅はそれからだ！"
+      "[b]你就拿这么细的一把短刀！？这玩意儿太轻了，来我这儿挑件沉甸甸的好武器！！[/b]",
+      "[b]You fight with a dagger THAT thin!? That thing's way too light—come pick a nice hefty weapon from my rack!![/b]",
+      "[b]そんな細い短剣一本で戦うのか！？ 軽すぎるぜ、オレのところでずっしり重い良い武器を選んでいけ！！[/b]"
     ],
     "TANX.talk.DUCHESS.0-0.next": [
       "回应",
-      "Answer",
-      "答える"
+      "Respond",
+      "応える"
     ],
     "TANX.talk.DUCHESS.0-1.char": [
-      "谢谢。若有余下的食物，我想为同伴带一些。",
-      "Thank you. If there is food to spare, I would like to take some for my companions.",
-      "ありがとうございます。余りがあれば、仲間にも少し持っていきたいのですが。"
+      "重兵器固然威猛，但短刃更适合在破绽显现的瞬间出手。谢谢你的好意。",
+      "Heavy arms are formidable, certainly, but a short blade is better suited to striking the instant an opening appears. Thank you for the offer.",
+      "重い武器も確かに強力ですが、短刃の方が隙を見つけた瞬間に踏み込みやすいのです。お気遣いありがとうございます。"
     ],
     "TANX.talk.DUCHESS.1-0r.ancient": [
-      "坐下！先吃饱，才有力气继续赶路！",
-      "Sit down! Fill your belly before the next stretch!",
-      "座れ！先に腹を満たせ、旅はそれからだ！"
+      "[b]别老是闪来闪去！！有本事正面接我一拳试试！！[/b]",
+      "[b]Quit dodging all over the place!! If you've got nerve, take one of my punches head-on!![/b]",
+      "[b]ヒラヒラ避けてばかりいるな！！ 度胸があるなら正面からオレの拳を受けてみろ！！[/b]"
     ],
     "TANX.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "TANX.talk.DUCHESS.1-1r.char": [
-      "谢谢。若有余下的食物，我想为同伴带一些。",
-      "Thank you. If there is food to spare, I would like to take some for my companions.",
-      "ありがとうございます。余りがあれば、仲間にも少し持っていきたいのですが。"
+      "正面硬接怕是要吃大亏的，还是请让我按自己的节拍来吧。",
+      "Taking that head-on would cost me dearly, I'm afraid. Do let me keep to my own rhythm.",
+      "正面から受け止めてしまっては分が悪すぎます。どうか私なりの間合いで戦わせてください。"
     ],
     "TANX.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "[b]女爵，与我一战！！让我看看你那把短刀到底有多快！！[/b]",
+      "[b]Duchess, fight me!! Let me see just how fast that little blade of yours really is!![/b]",
+      "[b]レディ、オレと戦え！！ その短剣がどれほど速いか見せてもらおうじゃねぇか！！[/b]"
     ],
     "TANX.talk.DUCHESS.2-0r.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "迎战",
+      "Accept",
+      "応戦する"
     ],
     "TANX.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "[i][font_size=22]银光一掠，怀表轻响，坦克斯的重拳刚刚落空，短刃已轻轻点在他的袖口。[/font_size][/i]",
+      "[i][font_size=22]A flash of silver, a soft click of the pocketwatch—scarcely has Tanx's heavy fist swept through empty air before the dagger's tip rests lightly against his cuff.[/font_size][/i]",
+      "[i][font_size=22]銀の閃光が走り、懐中時計がかすかに鳴る。タンクスの豪拳が空を切った瞬間、短刃の切っ先はすでに彼の袖口へ軽く添えられていた。[/font_size][/i]"
     ],
     "TANX.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -866,54 +866,54 @@
       "続ける"
     ],
     "TANX.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "[b]好快！！我连你的影子都没摸着！！\n小刀也能这么厉害！？这件武器归你了，下回再比！！[/b]",
+      "[b]So fast!! I didn't even graze your shadow!!\nA little knife can fight like THAT!? This weapon's yours—rematch next time!![/b]",
+      "[b]速ぇ！！ 影にすら触れられなかったぜ！！\n小刀でもここまでやれるとはな！？ この武器はお前のものだ、次もまた勝負だぜ！！[/b]"
     ],
     "TEZCATARA.talk.DUCHESS.0-0.ancient": [
-      "躲闪可赢不了所有战斗。你敢靠近吗？",
-      "Dodging cannot win every battle. Do you dare come closer?",
-      "避けるだけでは勝てぬ戦もある。踏み込む勇気はあるか？"
+      "哎呀呀，多标致的一位淑女！快进来喝口热茶吧，亲爱的。\n整天戴着面具多闷呀，不如让我把你身上的束缚都[jitter][b]烧干净[/b][/jitter]？",
+      "Oh my, what a poised young lady! Come inside for a cup of hot tea, darling.\nWearing that mask all day must be stifling—why not let me [jitter][b]burn away[/b][/jitter] all those shackles on you?",
+      "あらまあ、なんて美しい淑女さん！ さあ入って温かいお茶でも召し上がれ、かわいい子。\n一日中仮面を被っていては息苦しいでしょう？ あなたを縛るものすべて、私が綺麗に[jitter][b]焼き払って[/b][/jitter]あげましょうか？"
     ],
     "TEZCATARA.talk.DUCHESS.0-0.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "婉拒",
+      "Decline politely",
+      "丁重に断る"
     ],
     "TEZCATARA.talk.DUCHESS.0-1.char": [
-      "我一直在等合适的时机。现在，正好。",
-      "I have been waiting for the right moment. This will do.",
-      "ふさわしい時を待っていました。今なら、ちょうどよさそうです。"
+      "谢谢您的热茶，不过这份职责是我自己选择背负的，还不能就这样烧掉。",
+      "Thank you for the tea, though this duty is one I chose to bear myself. I cannot burn it away just yet.",
+      "温かいお茶をありがとうございます。ですが、この責務は私自身が選んで背負ったものですから、焼き捨ててしまうわけにはいきません。"
     ],
     "TEZCATARA.talk.DUCHESS.1-0r.ancient": [
-      "躲闪可赢不了所有战斗。你敢靠近吗？",
-      "Dodging cannot win every battle. Do you dare come closer?",
-      "避けるだけでは勝てぬ戦もある。踏み込む勇気はあるか？"
+      "又回来啦，乖孩子？我刚烤好了小点心。\n老是替同伴操心多累呀，不如把挡路的家伙一口气[jitter][b]烧成焦炭[/b][/jitter]，早点回家！",
+      "Back again, sweet child? I just baked some fresh pastries.\nWorrying over your companions all the time must be exhausting—why not [jitter][b]char everyone in your way to ash[/b][/jitter] and head home early!",
+      "また来てくれたのね、いい子だわ？ お菓子がちょうど焼き上がったのよ。\n仲間の心配ばかりしていては疲れるでしょう、邪魔な連中を一気に[jitter][b]黒焦げに[/b][/jitter]して、さっさと帰りましょうよ！"
     ],
     "TEZCATARA.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "TEZCATARA.talk.DUCHESS.1-1r.char": [
-      "我一直在等合适的时机。现在，正好。",
-      "I have been waiting for the right moment. This will do.",
-      "ふさわしい時を待っていました。今なら、ちょうどよさそうです。"
+      "若真有那么省事的办法，我倒也想试试。可惜越是急躁越容易出错。",
+      "If there truly were so simple a solution, I might be tempted. Alas, haste only invites mistakes.",
+      "それほど手っ取り早い方法があるなら試してみたいものですが……焦るほど過ちを犯しやすくなりますので。"
     ],
     "TEZCATARA.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "呵呵，你心里分明装着两团火，面上却偏偏这么从容。\n就不怕哪天把你自己也一起[jitter][b]点着[/b][/jitter]么，亲爱的？",
+      "Hehe, you clearly carry two fires inside you, yet keep such a serene face.\nAren't you afraid you'll [jitter][b]ignite[/b][/jitter] yourself along with them one day, darling?",
+      "ふふ、胸の中に二つの炎を抱えているくせに、顔にはまるで出さないのね。\nいつか自分自身まで[jitter][b]燃え移って[/b][/jitter]しまわないか、怖くないのかしら、かわいい子？"
     ],
     "TEZCATARA.talk.DUCHESS.2-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "TEZCATARA.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "若必须以燃烧自己来换取大家的黎明，我早已做好了准备。",
+      "If I must burn myself to win the dawn for everyone else, I made my peace with that long ago.",
+      "もしこの身を焼くことで皆さんの夜明けを勝ち取れるのなら、覚悟はとうにできています。"
     ],
     "TEZCATARA.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -921,54 +921,54 @@
       "続ける"
     ],
     "TEZCATARA.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "哎呀，真是让人心疼的好孩子！拿上这点火去吧，把塔顶[jitter][b]照亮[/b][/jitter]！",
+      "Oh, what a heartbreakingly good child! Take this spark with you, and [jitter][b]light up[/b][/jitter] the summit!",
+      "まあ、なんて健気でいじらしい子なんでしょう！ さあこの炎を持っていって、塔の頂を[jitter][b]照らして[/b][/jitter]おやりなさい！"
     ],
     "VAKUU.talk.DUCHESS.0-0.ancient": [
-      "你看起来总在替别人打算。自己的代价呢？",
-      "You seem to plan for everyone else. What of your own price?",
-      "他人のことばかり考えているな。自分の代償はどうする？"
+      "被困在职责里的女巫，却在替别人奔波寻找出路……真是高尚。\n签下我的契约，我能让你摆脱那座牢笼，还能保住你最在乎之人的[sine]性命[/sine]。",
+      "A priestess trapped by duty, running herself ragged to find a way out for others... How noble.\nSign my pact, and I'll free you from that cage—and spare the [sine]life[/sine] of the one you cherish most.",
+      "責務に囚われた巫女が、他者のために活路を探して奔走する……実にお立派です。\n私と契約を交わせば、その檻から解き放ち、あなたが最も大切にする者の[sine]命[/sine]まで守って差し上げましょう。"
     ],
     "VAKUU.talk.DUCHESS.0-0.next": [
-      "回应",
-      "Answer",
-      "答える"
+      "拒绝",
+      "Refuse",
+      "断る"
     ],
     "VAKUU.talk.DUCHESS.0-1.char": [
-      "我会承担。但请先把条件说清楚。",
-      "I will bear it. But please state the terms first.",
-      "引き受けます。ですが、まず条件をはっきりさせてください。"
+      "听起来很动人，但我很清楚，恶魔的仁慈背后从来都标着无法承受的价码。",
+      "A tempting offer, yet I know well that a demon's mercy always hides an unbearable price.",
+      "魅力的なお話ですが、悪魔の慈悲の裏には、決して払いきれない代償がつきものだと承知しています。"
     ],
     "VAKUU.talk.DUCHESS.1-0r.ancient": [
-      "你看起来总在替别人打算。自己的代价呢？",
-      "You seem to plan for everyone else. What of your own price?",
-      "他人のことばかり考えているな。自分の代償はどうする？"
+      "既要履行使命，又舍不得放开亲人……你真以为世上有[jitter]两全其美[/jitter]的好事？\n不如现在选一边，把另一边交给我。",
+      "Fulfill your mission, yet refuse to let go of your kin... Do you truly believe in [jitter]having it both ways[/jitter]?\nPick one side now, and hand the other to me.",
+      "使命も果たしたい、肉親も手放したくない……この世にそんな[jitter]都合の良い話[/jitter]があると本気で思っているのですか？\n今のうちにどちらか一方を選び、もう一方は私に預けてしまいなさい。"
     ],
     "VAKUU.talk.DUCHESS.1-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "VAKUU.talk.DUCHESS.1-1r.char": [
-      "我会承担。但请先把条件说清楚。",
-      "I will bear it. But please state the terms first.",
-      "引き受けます。ですが、まず条件をはっきりさせてください。"
+      "我知道这近乎奢望。但哪怕只剩一丝可能，我也不会把它交到你手里。",
+      "I know it borders on wishful thinking. Yet while even a sliver of hope remains, I will not place it in your hands.",
+      "高望みに近いことは分かっています。けれど、たとえわずかな可能性しか残っていなくても、あなたの手に委ねることはありません。"
     ],
     "VAKUU.talk.DUCHESS.2-0r.ancient": [
-      "又回来了。你还没有放下那份牵挂。",
-      "Back again. You have not set that burden down.",
-      "また来たか。まだ、その思いを手放していないのだな。"
+      "你把温柔分给了每一个同伴，可他们有谁真正分担过你的重负？\n只需小小签名，你就不必再独自演这场[sine]独角戏[/sine]了。",
+      "You parcel out your kindness to every companion, yet which of them truly shares your burden?\nOne little signature, and you need never perform this [sine]one-woman play[/sine] alone again.",
+      "あなたはすべての仲間に優しさを分け与えていますが、その重荷を本当に分かち合ってくれた者がいますか？\n小さな署名を一つするだけで、もうこんな[sine]一人芝居[/sine]を続けずに済むのですよ。"
     ],
     "VAKUU.talk.DUCHESS.2-0r.next": [
-      "回应",
+      "回答",
       "Answer",
       "答える"
     ],
     "VAKUU.talk.DUCHESS.2-1r.char": [
-      "是的。我答应过要继续前进，也答应过会回来。",
-      "No. I promised to go on, and I promised to return.",
-      "はい。前に進むと約束しました。そして、帰るとも。"
+      "我并不是独自一人。请收回你的契约吧，我们没什么可谈的了。",
+      "I am not alone. Put away your contract—we have nothing left to discuss.",
+      "私は一人ではありません。どうか契約書をお引き取りください。これ以上お話しすることはありません。"
     ],
     "VAKUU.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -976,39 +976,39 @@
       "続ける"
     ],
     "VAKUU.talk.DUCHESS.2-2r.ancient": [
-      "那就带上你需要的东西，继续走吧。",
-      "Then take what you need, and go on.",
-      "ならば、必要なものを持って進め。"
+      "真是礼貌又顽固。去见建筑师吧，看你的怀表能不能倒回败局。",
+      "So polite, and so stubborn. Go see The Architect, then—let's see if your pocketwatch can rewind defeat.",
+      "実に礼儀正しく、そして頑固ですね。アーキテクトに会いに行きなさい、その懐中時計で敗北を巻き戻せるか見ものですよ。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.0-0.ancient": [
-      "你能重演一击，能否重演胜利？",
-      "You can repeat a blow. Can you repeat a victory?",
-      "一撃を再演できるなら、勝利も再演できるか？"
+      "拨弄时间残片的外来者。你以为重演一瞬，就能改写结局么？",
+      "An outsider toying with fragments of time. Do you imagine repeating a moment can rewrite the outcome?",
+      "時の残片を弄ぶ余所者よ。一瞬を再演したところで、結末を書き換えられるとでも思うか？"
     ],
     "THE_ARCHITECT.talk.DUCHESS.0-0.next": [
-      "继续",
-      "Continue",
-      "続ける"
+      "回答",
+      "Answer",
+      "答える"
     ],
     "THE_ARCHITECT.talk.DUCHESS.0-1.char": [
-      "胜利不是靠重复得来的。我会看清眼前这一击。",
-      "Victory is not earned by repetition. I will judge the blow before me.",
-      "繰り返すだけでは勝てません。今、目の前の一撃を見極めます。"
+      "光靠重复当然不够。但我会看清眼前的这一刻，走完我该走的路。",
+      "Repetition alone is not enough, of course. Yet I will see this moment clearly, and walk the road I must.",
+      "繰り返すだけでは足りません。だからこそ、目の前のこの一瞬を見極め、私の歩むべき道を歩み切ります。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-0r.ancient": [
-      "再来一次。别让过去替你决定。",
-      "Again. Do not let the past decide for you.",
-      "もう一度だ。過去に判断を委ねるな。"
+      "一边背负着他人的期望，一边藏着私人的执念，这样的矛盾注定会崩塌。",
+      "Shouldering others' expectations while nursing a private obsession—such a contradiction is bound to collapse.",
+      "他者の期待を背負いながら、私的な執着を隠し持つ。そのような矛盾は必ず崩れ去る。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-0r.next": [
-      "继续",
-      "Continue",
-      "続ける"
+      "回答",
+      "Answer",
+      "答える"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-1r.char": [
-      "我明白。记住过去，是为了选择下一步。",
-      "I understand. I remember the past so I can choose the next step.",
-      "分かっています。次の一歩を選ぶために、過去を覚えているのです。"
+      "在您看来或许是矛盾，但对我而言，这两边缺了哪一边都不行。",
+      "To you it may look a contradiction, yet to me, neither side can be spared.",
+      "あなたには矛盾に映るかもしれません。ですが私にとっては、どちらも欠けてはならないものなのです。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-1r.next": [
       "继续",
@@ -1016,9 +1016,9 @@
       "続ける"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-2r.ancient": [
-      "那就动手。",
-      "Then act.",
-      "ならば、動け。"
+      "那就让我亲手拆解你的执念。",
+      "Then let me dismantle your obsession myself.",
+      "ならば、その執着を我が手で解体してやろう。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.1-2r.next": [
       "继续",
@@ -1026,19 +1026,19 @@
       "続ける"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-0r.ancient": [
-      "你还打算保护所有人？",
-      "Still planning to protect everyone?",
-      "まだ、全員を守るつもりか？"
+      "又是你。怀表的滴答声令我心烦。",
+      "You again. The ticking of that watch grates on my nerves.",
+      "またお前か。懐中時計の刻む音が耳障りだ。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-0r.next": [
-      "继续",
-      "Continue",
-      "続ける"
+      "回应",
+      "Respond",
+      "応える"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-1r.char": [
-      "我不能保证做到。但我不会因此省去准备。",
-      "I cannot promise success. That is no reason to neglect preparation.",
-      "できると断言はしません。だからこそ、備えを怠れないのです。"
+      "抱歉打扰了您的清静。只是黎明未至，我不能停在这里。",
+      "Forgive me for disturbing your quiet. Until the dawn arrives, however, I cannot stop here.",
+      "静寂をお騒がせして申し訳ありません。ですが夜明けが訪れるまで、ここで止まるわけにはいかないのです。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-1r.next": [
       "继续",
@@ -1046,9 +1046,9 @@
       "続ける"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-2r.ancient": [
-      "让我看看你的准备。",
-      "Show me your preparation.",
-      "その備えを見せてもらおう。"
+      "那就永远留在长夜里吧。",
+      "Then remain in the long night forever.",
+      "ならば永遠に長き夜へ留まるがいい。"
     ],
     "THE_ARCHITECT.talk.DUCHESS.2-2r.next": [
       "继续",
@@ -1056,19 +1056,19 @@
       "続ける"
     ],
     "THE_ARCHITECT.talk.DUCHESS.3-0r.ancient": [
-      "幕还没有落下。",
-      "The curtain has not fallen yet.",
-      "まだ幕は下りていない。"
+      "这一幕，你还打算重演多少次？",
+      "How many times do you intend to replay this scene?",
+      "この一幕を、あと何度繰り返すつもりだ？"
     ],
     "THE_ARCHITECT.talk.DUCHESS.3-0r.next": [
-      "继续",
-      "Continue",
-      "続ける"
+      "回答",
+      "Answer",
+      "答える"
     ],
     "THE_ARCHITECT.talk.DUCHESS.3-1r.char": [
-      "那么，就请继续。",
-      "Then please, continue.",
-      "それでは、続けましょう。"
+      "直到各位都能平安迎来黎明为止。",
+      "Until everyone can safely greet the dawn.",
+      "皆さんが無事に夜明けを迎えられるまでです。"
     ]
   },
   "cards": {
