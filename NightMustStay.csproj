@@ -7,9 +7,9 @@
     <Sts2AssemblyDir Condition="'$(Sts2AssemblyDir)' == ''">$(MSBuildProjectDirectory)\sts2dll</Sts2AssemblyDir>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="tools\**\*.cs" />
-    <Compile Remove=".godot\**\*.cs" />
-    <Compile Remove="build\**\*.cs" />
+    <!-- Only the mod entry point and its source tree belong to this assembly. -->
+    <Compile Remove="**\*.cs" />
+    <Compile Include="ModInitializer.cs;src\**\*.cs" />
     <EmbeddedResource Include="config.json" LogicalName="NightMustStay.telemetry.config.json" />
   </ItemGroup>
   <ItemGroup>
