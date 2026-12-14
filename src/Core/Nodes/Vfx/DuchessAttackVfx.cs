@@ -25,6 +25,7 @@ public partial class DuchessAttackVfx : CombatVfxCanvas
     {
         _soundCues = DuchessAudio.AttackCues(AttackKind);
         UpdateSound();
+        if (DuchessRegalia.Available) return;
         Color tint = AttackKind switch {
             Kind.DeathBlade => new Color("E34A67"),
             Kind.GoldenBlade or Kind.Sacred => new Color("F4CB67"),
@@ -84,6 +85,7 @@ public partial class DuchessAttackVfx : CombatVfxCanvas
     public override void _Draw()
     {
         float t = Math.Clamp(_age/Duration,0,1);
+        if (DuchessRegalia.Available) { DuchessRegalia.Attack(this,AttackKind,Source,t); return; }
         float alpha = Ease(0,.06f,t)*(1-Ease(.62f,1,t));
         Color blue = Fade(new Color("48B9ED"),alpha), white = Fade(new Color("D4F7FF"),alpha);
         Color gold = Fade(new Color("F4CB67"),alpha);

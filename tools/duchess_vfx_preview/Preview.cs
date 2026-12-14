@@ -10,6 +10,10 @@ public partial class Preview : Node2D
  public override void _Ready()
  {
   ParticleVfxMaterials.AssetRoot=ProjectSettings.GlobalizePath("res://../../images/vfx/particle_remake/");
+  if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg=="--regalia"))
+  {
+   SetProcess(false);AddChild(new RegaliaCheck());return;
+  }
   if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg=="--time-waltz-equivalence"))
   {
    SetProcess(false);AddChild(new TimeWaltzEquivalence());return;
@@ -18,6 +22,8 @@ public partial class Preview : Node2D
   {
    SetProcess(false);AddChild(new EquivalenceCheck());return;
   }
+  using var atlas = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://../../duchess_assets/regalia.png"));
+  DuchessRegalia.Preview(ImageTexture.CreateFromImage(atlas));
   if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg=="--reverse-time"))
   {
    AddChild(new DuchessReverseTimeVfx());

@@ -350,26 +350,26 @@ namespace NightMustStay.Core.Patches
             Line2D inner = trail.GetNodeOrNull<Line2D>("Trails/InnerTrail");
             if (outer != null)
             {
-                outer.Modulate = new Color("6383BAD2");
+                outer.Modulate = new Color("A5CEFFE0");
                 outer.Gradient = new Gradient
                 {
                     Colors = new[]
                     {
                         new Color("15213700"),
-                        new Color("6E93CFB8"),
+                        new Color("499FEAB8"),
                         new Color("D2E7FFFF"),
                     },
                 };
             }
             if (inner != null)
             {
-                inner.Modulate = new Color("B2D5FFCC");
+                inner.Modulate = new Color("FFF0D2E8");
                 inner.Gradient = new Gradient
                 {
                     Colors = new[]
                     {
                         new Color("617CB800"),
-                        new Color("92C3FFCF"),
+                        new Color("F3BC74CF"),
                         new Color("EBF5FFFF"),
                     },
                 };
@@ -381,6 +381,7 @@ namespace NightMustStay.Core.Patches
 
             Texture2D emblem = PreloadManager.Cache.GetTexture2D(
                 "res://duchess_assets/energy_icon/duchess_energy_card_icon.png");
+            var dial = NightMustStay.Core.Nodes.Vfx.DuchessRegalia.TrailDial;
             foreach (Node child in sprites.GetChildren())
             {
                 if (child is CpuParticles2D particles)
@@ -390,9 +391,9 @@ namespace NightMustStay.Core.Patches
                 }
                 else if (child is Sprite2D sprite)
                 {
-                    sprite.Texture = emblem;
-                    sprite.Modulate = new Color("B9D9FFCC");
-                    sprite.Scale = Vector2.One * 0.68f;
+                    sprite.Texture = dial ?? emblem;
+                    sprite.Modulate = new Color("FFEACEE6");
+                    sprite.Scale = Vector2.One * (0.68f * emblem.GetWidth() / sprite.Texture.GetWidth());
                 }
             }
         }
@@ -482,6 +483,7 @@ namespace NightMustStay.Core.Patches
             __result = new[]
             {
                 CombatVisualsPath,
+                NightMustStay.Core.Nodes.Vfx.DuchessRegalia.Path,
                 "res://duchess_assets/combat_rig/duchess_combat_character.png",
                 "res://duchess_assets/combat_rig/duchess_attack.png",
                 "res://duchess_assets/combat_rig/duchess_hit.png",

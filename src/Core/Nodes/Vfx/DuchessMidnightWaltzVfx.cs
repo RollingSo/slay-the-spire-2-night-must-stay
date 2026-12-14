@@ -84,6 +84,13 @@ public partial class DuchessMidnightWaltzVfx : CombatVfxCanvas
 
     public override void _Draw()
     {
+        if (DuchessRegalia.Available)
+        {
+            bool impact = _phase == Phase.Impact;
+            DuchessRegalia.Waltz(this, _focus, _ground,
+                _age / (impact ? .7f : FinaleAnticipationDuration), impact);
+            return;
+        }
         if (_phase == Phase.Prelude)
             DrawPrelude();
         else

@@ -39,6 +39,7 @@ public partial class DuchessReverseTimeVfx : CombatVfxCanvas
     public override void _Draw()
     {
         Vector2 size=GetViewportRect().Size;
+        if (DuchessRegalia.Available) { DuchessRegalia.Rewind(this,size,_age/Lifetime); return; }
         Vector2 center=new(size.X*.5f,size.Y*.46f);
         float unit=Math.Min(size.X/1440f,size.Y/960f);
         float t=Math.Clamp(_age/Lifetime,0,1);

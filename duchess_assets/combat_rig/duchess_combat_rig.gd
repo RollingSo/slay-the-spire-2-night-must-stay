@@ -4,6 +4,7 @@ extends Node2D
 var _return_to_idle := false
 var _block_tween: Tween
 var _block_sprite: Sprite2D
+var _phase_sprites: Array[Sprite2D] = []
 
 func _ready() -> void:
 	_block_sprite = Sprite2D.new()
@@ -12,6 +13,9 @@ func _ready() -> void:
 	_block_sprite.scale = $PoseRoot/Idle.scale
 	_block_sprite.visible = false
 	$PoseRoot.add_child(_block_sprite)
+	for child in $PoseRoot.get_children():
+		if child is Sprite2D:
+			_phase_sprites.append(child)
 	animation_player.animation_finished.connect(_on_animation_finished)
 	animation_player.play("idle_loop")
 
@@ -66,9 +70,10 @@ func _play_block() -> void:
 	_block_tween.tween_callback(_play_idle)
 
 func set_phase_visual(opacity: float, shimmer: float) -> void:
-	for sprite in $PoseRoot.get_children():
-		if sprite is Sprite2D:
-			sprite.self_modulate = Color(1.0-0.22*shimmer, 1.0-0.08*shimmer, 1.0, opacity)
+	# PoseRoot.modulate belongs to the hit animation. Keep concealment independent.
+	var tint := Color(1.0-0.33*shimmer, 1.0-0.11*shimmer, 1.0, opacity)
+	for sprite in _phase_sprites:
+		sprite.self_modulate = tint
 
 func _on_animation_finished(animation_name: StringName) -> void:
 	if _return_to_idle and animation_name in [&"attack", &"hit", &"cast"]:

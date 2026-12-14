@@ -29,6 +29,7 @@ public partial class DuchessSlashVfx : Node2D
     }
     public override void _Draw()
     {
+        if (DuchessRegalia.Available) { DuchessRegalia.Slash(this,_age/.45f,_echo); return; }
         float alpha = 1f - _age / 0.45f;
         float spread = 80f + _age * 100f;
         Color blue = new(0.42f, 0.78f, 1f, alpha);

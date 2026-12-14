@@ -6,6 +6,8 @@
   <Compile Include="../../src/Core/Nodes/Vfx/CombatVfxCanvas.cs" Link="CombatVfxCanvas.cs" />
   <Compile Include="../../src/Core/Nodes/Vfx/CombatVfxAnchor.cs" Link="CombatVfxAnchor.cs" />
   <Compile Include="../../src/Core/Nodes/Vfx/DuchessAttackVfx.cs" Link="DuchessAttackVfx.cs" />
+  <Compile Include="../../src/Core/Nodes/Vfx/DuchessRegalia.cs" Link="DuchessRegalia.cs" />
+  <Compile Include="../../src/Core/Nodes/Vfx/DuchessSlashVfx.cs" Link="DuchessSlashVfx.cs" />
   <Compile Include="../../src/Core/Nodes/Vfx/DuchessReverseTimeVfx.cs" Link="DuchessReverseTimeVfx.cs" />
   <Compile Include="../../src/Core/Nodes/Vfx/DuchessMidnightWaltzVfx.cs" Link="DuchessMidnightWaltzVfx.cs" />
   <Compile Include="../../src/Core/Nodes/Vfx/CachedVfxGeometry.cs" Link="CachedVfxGeometry.cs" />
