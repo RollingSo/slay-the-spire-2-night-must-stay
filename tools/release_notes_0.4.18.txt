@@ -1,0 +1,11 @@
+[h1]0.4.18｜女爵特效、剧情对话与卡图更新[/h1]
+
+- 优化女爵的战斗特效，重点调整「逆转时空」的时钟过渡和「午夜圆舞曲」的起手与命中特效。多种女爵特效现共用一张纹理图集。
+- 重写四种语言中的先古之民及联机对话。
+- 更新追踪者「黑夜形态」和复仇者「为我而战」的卡图。
+
+[h1]0.4.18 | Duchess VFX, Dialogue, and Card Art[/h1]
+
+- Refined the Duchess's combat effects, including the clock transition for Reverse Time and the wind-up and impact effects for Midnight Waltz. Several Duchess effects now share a texture atlas.
+- Rewrote Ancient and multiplayer dialogue across all four languages.
+- Updated the card art for Wylder's Night Form and Revenant's Fight for Me.
